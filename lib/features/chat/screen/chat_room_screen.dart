@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart'; // <-- 1. Importar el paquete
 
 class ChatRoomScreen extends StatefulWidget {
   const ChatRoomScreen({super.key});
@@ -9,6 +10,32 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final TextEditingController _messageController = TextEditingController();
+
+  // Función para abrir el selector de archivos
+  Future<void> _pickFile() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles();
+
+      if (result != null) {
+        // Obtenemos el nombre o la ruta del archivo seleccionado
+        String fileName = result.files.single.name;
+        
+        // Aquí puedes manejar el archivo seleccionado (por ejemplo, enviarlo al chat)
+        debugPrint('Archivo seleccionado: $fileName');
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Archivo seleccionado: $fileName')),
+          );
+        }
+      } else {
+        // El usuario canceló la selección
+        debugPrint('Selección de archivo cancelada');
+      }
+    } catch (e) {
+      debugPrint('Error al seleccionar archivo: $e');
+    }
+  }
 
   void _showAttachmentOptions(BuildContext context) {
     showModalBottomSheet(
@@ -31,7 +58,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 onTap: () {
-                  Navigator.pop(context);
+                  Navigator.pop(context); // Cierra el bottom sheet
+                  _pickFile();          // Abre el selector de archivos nativo
                 },
               ),
               ListTile(
@@ -45,6 +73,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(context);
+                  // Lógica para agendar reunión
                 },
               ),
             ],
@@ -137,23 +166,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     onSelected: (value) {},
                     itemBuilder: (BuildContext context) =>
                         <PopupMenuEntry<String>>[
-                          const PopupMenuItem<String>(
-                            value: 'profile',
-                            child: Text('View Profile'),
-                          ),
-                          const PopupMenuItem<String>(
-                            value: 'search',
-                            child: Text('Search in Chat'),
-                          ),
-                          const PopupMenuItem<String>(
-                            value: 'mute',
-                            child: Text('Mute Notifications'),
-                          ),
-                          const PopupMenuItem<String>(
-                            value: 'clear',
-                            child: Text('Clear Chat'),
-                          ),
-                        ],
+                      const PopupMenuItem<String>(
+                        value: 'profile',
+                        child: Text('View Profile'),
+                      ),
+                      const PopupMenuItem<String>(
+                        value: 'search',
+                        child: Text('Search in Chat'),
+                      ),
+                      const PopupMenuItem<String>(
+                        value: 'mute',
+                        child: Text('Mute Notifications'),
+                      ),
+                      const PopupMenuItem<String>(
+                        value: 'clear',
+                        child: Text('Clear Chat'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -164,7 +193,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  // Mensaje recibido con hora abajo
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Column(
@@ -201,8 +229,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // Mensaje enviado con hora abajo
                   Align(
                     alignment: Alignment.centerRight,
                     child: Column(
@@ -282,12 +308,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   color: Colors.grey,
                                   fontSize: 13,
                                 ),
-                                border: InputBorder
-                                    .none, // <- Elimina el borde base
-                                enabledBorder: InputBorder
-                                    .none, // <- Elimina el borde cuando no está seleccionado
-                                focusedBorder: InputBorder
-                                    .none, // <- Elimina el borde cuando está activo/escribiendo
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
                               ),
                             ),
                           ),

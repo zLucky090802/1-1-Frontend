@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  file_picker: ^8.0.0
   google_fonts: ^8.1.0
 
   flutter_svg: ^2.0.17
@@ -21,6 +22,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
 
   assets:
     - assets/images/

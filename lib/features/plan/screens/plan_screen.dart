@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/plan_calendar_header.dart';
 import '../../advisors/models/advisor_model.dart';
 import '../../advisors/screens/advisor_profile_screen.dart';
-
+import 'session_details_page.dart';
 class PlanPage extends StatefulWidget {
   const PlanPage({super.key});
 
@@ -286,34 +286,44 @@ class _PlanPageState extends State<PlanPage> {
       ),
     );
   }
-
-  Widget _buildSessionCard({required String name, required String time, required String imageUrl}) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
-        ],
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(radius: 24, backgroundImage: NetworkImage(imageUrl)),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF4A3C38))),
-                const SizedBox(height: 2),
-                Text(time, style: const TextStyle(fontSize: 13, color: Colors.grey)),
-              ],
-            ),
+Widget _buildSessionCard({required String name, required String time, required String imageUrl}) {
+    return GestureDetector(
+      onTap: () {
+        // Redirección a la pantalla de detalle de sesión que creamos
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const SessionDetailsPage(),
           ),
-          const Icon(Icons.videocam_outlined, color: Color(0xFF4A3C38)),
-        ],
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(radius: 24, backgroundImage: NetworkImage(imageUrl)),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF4A3C38))),
+                  const SizedBox(height: 2),
+                  Text(time, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                ],
+              ),
+            ),
+            const Icon(Icons.videocam_outlined, color: Color(0xFF4A3C38)),
+          ],
+        ),
       ),
     );
   }
