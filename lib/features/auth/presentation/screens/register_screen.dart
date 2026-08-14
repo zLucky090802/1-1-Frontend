@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import'../../../../core/theme/app_colors.dart';
-import'../../../../core/widgets/custom_text_field.dart';
-import'../../../../core/widgets/custom_button.dart';
-import'../../../../core/widgets/responsive_auth_scaffold.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../core/widgets/custom_button.dart';
+import '../../../../core/widgets/responsive_auth_scaffold.dart';
 import 'login_screen.dart';
+import 'verification_screen.dart';
 
 /// Roles disponibles al registrarse. En inglés, como pidió el diseño.
 /// Ajusta esta lista según cómo definas los perfiles de tu marketplace 1:1.
@@ -48,14 +49,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
     if (_selectedRole == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a role')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a role')));
       return;
     }
     if (!_acceptedTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You must accept the Terms and Conditions')),
+        const SnackBar(
+          content: Text('You must accept the Terms and Conditions'),
+        ),
       );
       return;
     }
@@ -76,11 +79,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             // ------------------------------------------------------------
             Center(
               child: Image.asset(
-                
                 'assets/images/register.png',
 
                 height: 200,
-               
+
                 errorBuilder: (context, error, stackTrace) => Container(
                   height: 150,
                   decoration: BoxDecoration(
@@ -91,7 +93,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: const Text(
                     'Coloca aquí:\nregister_illustration.png',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
@@ -125,8 +130,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               icon: Icons.lock_outline,
               controller: _passwordController,
               obscureText: true,
-              validator: (value) =>
-                  (value == null || value.isEmpty) ? 'Enter your password' : null,
+              validator: (value) => (value == null || value.isEmpty)
+                  ? 'Enter your password'
+                  : null,
             ),
             const SizedBox(height: 14),
 
@@ -136,19 +142,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
               icon: Icons.person_outline,
               value: _selectedRole,
               items: UserRole.values
-                  .map((role) => DropdownMenuItem(value: role, child: Text(role.label)))
+                  .map(
+                    (role) =>
+                        DropdownMenuItem(value: role, child: Text(role.label)),
+                  )
                   .toList(),
               onChanged: (role) => setState(() => _selectedRole = role),
             ),
             const SizedBox(height: 22),
 
-            CustomButton(label: 'Start my journey', onPressed: _handleRegister),
+            CustomButton(
+              label: 'Start my journey',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context)=> const VerificationScreen())
+                  );
+              },
+            ),
             const SizedBox(height: 10),
 
             Text(
               'By clicking, you agree to our Terms and Conditions.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
             ),
             const SizedBox(height: 8),
 
@@ -161,13 +181,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Checkbox(
                     value: _acceptedTerms,
                     activeColor: AppColors.primaryButton,
-                    onChanged: (value) => setState(() => _acceptedTerms = value ?? false),
+                    onChanged: (value) =>
+                        setState(() => _acceptedTerms = value ?? false),
                   ),
                 ),
                 const SizedBox(width: 8),
                 RichText(
                   text: const TextSpan(
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
                     children: [
                       TextSpan(text: 'I agree to the '),
                       TextSpan(
@@ -187,7 +211,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Center(
               child: Text(
                 'do you have an account?',
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -196,9 +223,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               label: 'Sing In',
               variant: ButtonVariant.secondary,
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                );
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
               },
             ),
           ],

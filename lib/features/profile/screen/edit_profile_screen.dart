@@ -2,6 +2,7 @@ import 'package:advisersapp/features/profile/screen/eidt_username_screen.dart';
 import 'package:flutter/material.dart';
 import '../screen/edit_name_screen.dart';
 import '../screen/edit_date_of_birth.dart';
+import '../screen/edit_gender_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({Key? key}) : super(key: key);
@@ -15,7 +16,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String _name = "Daniel Espitia";
   String _username = "Daniel Espitia";
   DateTime _dateOfBirth = DateTime(2002, 8, 9);
-  String _gender = "Hombre";
+  String _gender = "Men";
 
   // Función para abrir el calendario en Date of Birth
   Future<void> _selectDate(BuildContext context) async {
@@ -188,7 +189,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               value: _gender,
               trailingIcon: Icons.chevron_right,
               onTap: () {
-                // Aquí navegas a la pantalla para seleccionar género
+                  Navigator.push(
+                  context, 
+                  MaterialPageRoute(builder: (context) =>  const EditGenderScreen(initialGender: 'Men'))
+                );// Aquí navegas a la pantalla para seleccionar género
               },
             ),
           ],
