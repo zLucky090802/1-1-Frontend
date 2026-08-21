@@ -3,6 +3,9 @@ import '../widgets/plan_calendar_header.dart';
 import '../../advisors/models/advisor_model.dart';
 import '../../advisors/screens/advisor_profile_screen.dart';
 import 'session_details_page.dart';
+import 'task_datails_screen.dart';
+
+
 class PlanPage extends StatefulWidget {
   const PlanPage({super.key});
 
@@ -327,62 +330,89 @@ Widget _buildSessionCard({required String name, required String time, required S
       ),
     );
   }
-
-  Widget _buildTaskCard(Map<String, dynamic> task) {
+Widget _buildTaskCard(Map<String, dynamic> task) {
     bool isCompleted = task['completed'];
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task['title'],
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: isCompleted ? Colors.grey : const Color(0xFF4A3C38),
-                    decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  task['advisor'],
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+    
+    return GestureDetector(
+      onTap: () {
+        // Navegación a la pantalla de detalles de la tarea
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TaskDetailsScreen( // o SessionDetailsPage según cómo la hayas nombrado
+              taskTitle: task['title'],
+              advisorName: task['advisor'].replaceFirst('De ', ''), // Limpia el "De " si lo deseas
+              date: "July 5", // Puedes pasar la fecha dinámica si la tienes en el mapa
+              description: "Follow-up session to review task progress and weekly adjustments.",
+              steps: const [
+                "Review the guidelines attached below.",
+                "Complete the assigned routine.",
+                "Log any questions for our next video call."
               ],
+              pdfName: "nutrition weekly plan",
+              isCompleted: isCompleted,
             ),
           ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                task['completed'] = !isCompleted;
-              });
-            },
-            child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: isCompleted ? Colors.green : Colors.transparent,
-                border: Border.all(color: isCompleted ? Colors.green : Colors.grey.shade400, width: 2),
-                borderRadius: BorderRadius.circular(8),
+        ).then((_) {
+          // Opcional: Refrescar la UI por si el estado cambió dentro del detalle
+          setState(() {});
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    task['title'],
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: isCompleted ? Colors.grey : const Color(0xFF4A3C38),
+                      decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    task['advisor'],
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
               ),
-              child: isCompleted
-                  ? const Icon(Icons.check, size: 18, color: Colors.white)
-                  : null,
             ),
-          ),
-        ],
+            // Botón independiente para marcar como completado/pendiente sin abrir el detalle
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  task['completed'] = !isCompleted;
+                });
+              },
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: isCompleted ? Colors.green : Colors.transparent,
+                  border: Border.all(color: isCompleted ? Colors.green : Colors.grey.shade400, width: 2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: isCompleted
+                    ? const Icon(Icons.check, size: 18, color: Colors.white)
+                    : null,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
