@@ -350,7 +350,7 @@ Widget _buildTaskCard(Map<String, dynamic> task) {
                 "Log any questions for our next video call."
               ],
               pdfName: "nutrition weekly plan",
-              isCompleted: isCompleted,
+              initialStatus: 'Pending',
             ),
           ),
         ).then((_) {
