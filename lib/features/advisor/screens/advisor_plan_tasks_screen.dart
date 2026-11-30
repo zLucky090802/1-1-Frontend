@@ -6,14 +6,27 @@ import 'advisor_agenda_screen.dart';
 import 'advisor_task_editor_screen.dart';
 
 class AdvisorPlanTasksScreen extends StatefulWidget {
-  const AdvisorPlanTasksScreen({super.key});
+  const AdvisorPlanTasksScreen({
+    super.key,
+    this.clientName = 'María Ríos',
+    this.planTitle = 'Plan de bienestar',
+    this.completedTaskCount = 3,
+    this.totalTaskCount = 5,
+  });
+
+  final String clientName;
+  final String planTitle;
+  final int completedTaskCount;
+  final int totalTaskCount;
 
   @override
   State<AdvisorPlanTasksScreen> createState() => _AdvisorPlanTasksScreenState();
 }
 
 class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
-  final List<AdvisorFollowUpTask> _tasks = AdvisorFollowUpTask.samples();
+  late final List<AdvisorFollowUpTask> _tasks = AdvisorFollowUpTask.samples(
+    clientName: widget.clientName,
+  );
   AdvisorTaskStatus _filter = AdvisorTaskStatus.active;
 
   List<AdvisorFollowUpTask> get _visibleTasks =>
@@ -22,7 +35,9 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
   Future<void> _createTask() async {
     final task = await Navigator.push<AdvisorFollowUpTask>(
       context,
-      MaterialPageRoute(builder: (_) => const AdvisorTaskEditorScreen()),
+      MaterialPageRoute(
+        builder: (_) => AdvisorTaskEditorScreen(clientName: widget.clientName),
+      ),
     );
     if (task == null || !mounted) return;
     setState(() {
@@ -34,7 +49,10 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
   Future<void> _editTask(AdvisorFollowUpTask task) async {
     final updated = await Navigator.push<AdvisorFollowUpTask>(
       context,
-      MaterialPageRoute(builder: (_) => AdvisorTaskEditorScreen(task: task)),
+      MaterialPageRoute(
+        builder: (_) =>
+            AdvisorTaskEditorScreen(task: task, clientName: widget.clientName),
+      ),
     );
     if (updated == null || !mounted) return;
     setState(() {
@@ -53,14 +71,9 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final activeTasks = _tasks
-        .where((task) => task.status == AdvisorTaskStatus.active)
-        .toList();
-    final completed = _tasks
-        .where((task) => task.status == AdvisorTaskStatus.completed)
-        .length;
-    final total = activeTasks.length + completed;
-    final progress = total == 0 ? 0.0 : completed / total;
+    final progress = widget.totalTaskCount == 0
+        ? 0.0
+        : widget.completedTaskCount / widget.totalTaskCount;
 
     return Scaffold(
       backgroundColor: AdvisorColors.canvas,
@@ -99,16 +112,16 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const Row(
+                  Row(
                     children: [
-                      AdvisorAvatar(name: 'María Ríos', radius: 27),
+                      AdvisorAvatar(name: widget.clientName, radius: 27),
                       SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'María Ríos',
+                              widget.clientName,
                               style: TextStyle(
                                 color: AdvisorColors.ink,
                                 fontSize: 16,
@@ -153,8 +166,8 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Plan de bienestar',
+                                  Text(
+                                    widget.planTitle,
                                     style: TextStyle(
                                       color: AdvisorColors.ink,
                                       fontSize: 16,
@@ -162,7 +175,7 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '$completed de $total tareas completadas',
+                                    '${widget.completedTaskCount} de ${widget.totalTaskCount} tareas completadas',
                                     style: const TextStyle(
                                       color: AdvisorColors.secondary,
                                       fontSize: 13,
@@ -242,7 +255,7 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
               );
               break;
             case 2:
-              break;
+              Navigator.pushNamed(context, '/advisor/clients');
             case 3:
               Navigator.pushNamed(context, '/advisor/account');
               break;

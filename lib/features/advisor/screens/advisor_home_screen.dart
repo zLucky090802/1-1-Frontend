@@ -129,7 +129,7 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
               _openAgenda();
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/tasks');
+              Navigator.pushNamed(context, '/advisor/clients');
               break;
             case 3:
               _openProfileSetup();

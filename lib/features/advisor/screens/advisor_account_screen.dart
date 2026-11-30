@@ -336,7 +336,7 @@ class _AdvisorAccountScreenState extends State<AdvisorAccountScreen> {
               );
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/tasks');
+              Navigator.pushNamed(context, '/advisor/clients');
               break;
             case 3:
               break;

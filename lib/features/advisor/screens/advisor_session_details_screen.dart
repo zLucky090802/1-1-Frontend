@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../chat/screen/chat_room_screen.dart';
+import '../models/advisor_client.dart';
 import '../models/advisor_session.dart';
 import '../widgets/advisor_ui_components.dart';
+import 'advisor_client_details_screen.dart';
 
 class AdvisorSessionDetailsScreen extends StatelessWidget {
   const AdvisorSessionDetailsScreen({super.key, required this.session});
@@ -10,6 +13,7 @@ class AdvisorSessionDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clientRecord = AdvisorClient.fromSessionName(session.clientName);
     return Scaffold(
       backgroundColor: AdvisorColors.canvas,
       body: SafeArea(
@@ -69,9 +73,15 @@ class AdvisorSessionDetailsScreen extends StatelessWidget {
                   _SessionMetadataCard(session: session),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () => _showMessage(
+                    onPressed: () => Navigator.push(
                       context,
-                      'Client messaging will be connected here.',
+                      MaterialPageRoute(
+                        builder: (_) => ChatRoomScreen(
+                          clientName: session.clientName,
+                          clientSpecialty:
+                              clientRecord?.profession ?? 'Advisory client',
+                        ),
+                      ),
                     ),
                     icon: const Icon(Icons.chat_bubble_outline_rounded),
                     label: const Text('Message client'),
@@ -131,10 +141,16 @@ class AdvisorSessionDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   InkWell(
-                    onTap: () => _showMessage(
-                      context,
-                      'Previous session history will be available here.',
-                    ),
+                    onTap: clientRecord == null
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => AdvisorClientDetailsScreen(
+                                client: clientRecord,
+                              ),
+                            ),
+                          ),
                     borderRadius: BorderRadius.circular(16),
                     child: AdvisorSurfaceCard(
                       padding: const EdgeInsets.all(14),

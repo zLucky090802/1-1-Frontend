@@ -5,9 +5,14 @@ import '../models/advisor_follow_up_task.dart';
 import '../widgets/advisor_ui_components.dart';
 
 class AdvisorTaskEditorScreen extends StatefulWidget {
-  const AdvisorTaskEditorScreen({super.key, this.task});
+  const AdvisorTaskEditorScreen({
+    super.key,
+    this.task,
+    this.clientName = 'María Ríos',
+  });
 
   final AdvisorFollowUpTask? task;
+  final String clientName;
 
   @override
   State<AdvisorTaskEditorScreen> createState() =>
@@ -153,15 +158,15 @@ class _AdvisorTaskEditorScreenState extends State<AdvisorTaskEditorScreen> {
                 color: AdvisorColors.accentSoft.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  AdvisorAvatar(name: 'María Ríos', radius: 24),
+                  AdvisorAvatar(name: widget.clientName, radius: 24),
                   SizedBox(width: 11),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'María Ríos',
+                        widget.clientName,
                         style: TextStyle(
                           color: AdvisorColors.ink,
                           fontSize: 15,
