@@ -130,7 +130,7 @@ class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
             case 1:
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/tasks');
+              Navigator.pushNamed(context, '/advisor/clients');
               break;
             case 3:
               Navigator.pushNamed(context, '/advisor/account');
