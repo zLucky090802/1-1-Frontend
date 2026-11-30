@@ -60,12 +60,6 @@ class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
     );
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -136,10 +130,10 @@ class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
             case 1:
               break;
             case 2:
-              _showMessage('The clients screen is coming soon.');
+              Navigator.pushNamed(context, '/advisor/tasks');
               break;
             case 3:
-              Navigator.pushNamed(context, '/advisor/profile/setup');
+              Navigator.pushNamed(context, '/advisor/account');
               break;
           }
         },

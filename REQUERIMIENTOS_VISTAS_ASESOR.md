@@ -114,15 +114,25 @@ Navegación principal: **Inicio · Agenda · Clientes · Chat · Perfil**. Las s
 
 **Estados a diseñar:** sin tareas, borrador, activa, completada y recurso que no pudo cargarse.
 
-## 9. Reseñas recibidas
+## 9. Reseñas: dejar y consultar
 
-**Propósito:** dar visibilidad a la reputación del asesor y a la opinión de sus clientes.
+**Propósito:** permitir que el asesorado comparta su experiencia después de una sesión y que el asesor consulte las reseñas recibidas.
 
-**Debe mostrar:** promedio de calificación, número de reseñas, distribución simple de estrellas y cada reseña con puntuación, comentario y fecha cuando esté disponible.
+**Flujo del asesorado:**
+- Mostrar la acción **Dejar reseña** cuando una sesión figure como completada, desde el detalle o el historial de esa sesión. La invitación puede aparecer también al finalizar, pero debe poder omitirse y retomarse después.
+- Permitir una calificación obligatoria de 1 a 5 estrellas y un comentario opcional. Antes de enviar, mostrar a qué asesor y sesión corresponde.
+- Permitir una reseña por sesión completada. Después de enviarla, mostrar confirmación y permitir consultar o editar esa reseña desde el detalle de la sesión; no crear duplicados.
+- No solicitar reseñas para sesiones pendientes, canceladas o no realizadas.
 
-**Acciones MVP:** consultar reseñas. Responderlas o reportarlas puede quedar fuera del primer alcance.
+**Manejo de la reseña:**
+- Al enviarse, asociarla al asesor y a la sesión completada, marcarla como verificada y actualizar el promedio y el total de reseñas del perfil público.
+- Mostrarla en el perfil público del asesor con calificación, comentario, fecha y nombre/avatar público del asesorado, respetando el nombre que la persona usa en la app.
+- El asesor puede consultar sus reseñas y el promedio desde **Reseñas recibidas**. En el MVP no puede editar ni eliminar una reseña; se puede ofrecer **Reportar reseña** para solicitar revisión por soporte.
+- No ocultar automáticamente calificaciones bajas. Si se reporta una reseña, indicar que está pendiente de revisión; la gestión y moderación pueden resolverse manualmente al inicio.
 
-**Estados a diseñar:** sin reseñas, una reseña y lista extensa.
+**Debe mostrar en el apartado del asesor:** promedio de calificación, número de reseñas, distribución simple por estrellas y una lista ordenada de reseñas con calificación, comentario y fecha cuando estén disponibles.
+
+**Estados a diseñar:** invitación a reseñar; formulario vacío e incompleto; envío confirmado; reseña ya enviada con opción de editar; sin reseñas recibidas; una reseña; lista extensa; reseña reportada/en revisión.
 
 ## 10. Notificaciones
 

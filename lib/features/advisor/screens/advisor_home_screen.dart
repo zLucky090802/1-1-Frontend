@@ -25,7 +25,7 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
   }
 
   void _openProfileSetup() {
-    Navigator.pushNamed(context, '/advisor/profile/setup');
+    Navigator.pushNamed(context, '/advisor/account');
   }
 
   void _openAgenda() {
@@ -129,7 +129,7 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
               _openAgenda();
               break;
             case 2:
-              _showMessage('The clients screen is coming soon.');
+              Navigator.pushNamed(context, '/advisor/tasks');
               break;
             case 3:
               _openProfileSetup();

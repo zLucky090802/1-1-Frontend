@@ -137,12 +137,6 @@ class _AdvisorHoursScreenState extends State<AdvisorHoursScreen> {
       );
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final isEnabled = _dayEnabled[_selectedDay] ?? false;
@@ -494,10 +488,10 @@ class _AdvisorHoursScreenState extends State<AdvisorHoursScreen> {
               Navigator.pushReplacementNamed(context, '/advisor/agenda');
               break;
             case 2:
-              _showMessage('The clients screen is coming soon.');
+              Navigator.pushNamed(context, '/advisor/tasks');
               break;
             case 3:
-              Navigator.pushNamed(context, '/advisor/profile/setup');
+              Navigator.pushNamed(context, '/advisor/account');
               break;
           }
         },
