@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/advisor_session.dart';
+import '../models/advisor_booking_request.dart';
+import '../widgets/advisor_booking_request_card.dart';
 import '../widgets/advisor_ui_components.dart';
 import 'advisor_agenda_screen.dart';
+import 'advisor_propose_time_screen.dart';
 import 'advisor_session_details_screen.dart';
 
 class AdvisorHomeScreen extends StatefulWidget {
@@ -32,6 +35,23 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
     );
   }
 
+  void _openRequests() {
+    Navigator.pushNamed(context, '/advisor/requests');
+  }
+
+  Future<void> _proposeTime() async {
+    final sent = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            AdvisorProposeTimeScreen(request: AdvisorBookingRequest.laura),
+      ),
+    );
+    if (sent != true || !mounted) return;
+    setState(() => _hasPendingRequest = false);
+    _showMessage('Time proposal sent. Waiting for client confirmation.');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,16 +77,19 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
                   AdvisorSectionHeader(
                     title: 'Pending requests',
                     actionLabel: 'See all',
-                    onAction: _openAgenda,
+                    onAction: _openRequests,
                   ),
                   const SizedBox(height: 10),
                   if (_hasPendingRequest)
-                    _PendingRequestCard(
+                    AdvisorBookingRequestCard(
+                      compact: true,
+                      request: AdvisorBookingRequest.laura,
                       onAccept: () {
                         setState(() => _hasPendingRequest = false);
                         _showMessage('Request accepted.');
                       },
-                      onReject: () {
+                      onProposeTime: _proposeTime,
+                      onDecline: () {
                         setState(() => _hasPendingRequest = false);
                         _showMessage('Request declined.');
                       },
@@ -228,105 +251,6 @@ class _TodaySummaryCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PendingRequestCard extends StatelessWidget {
-  const _PendingRequestCard({required this.onAccept, required this.onReject});
-
-  final VoidCallback onAccept;
-  final VoidCallback onReject;
-
-  @override
-  Widget build(BuildContext context) {
-    return AdvisorSurfaceCard(
-      padding: const EdgeInsets.all(13),
-      child: Row(
-        children: [
-          const AdvisorAvatar(name: 'Laura Méndez', radius: 24),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Laura Méndez',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AdvisorColors.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Marketing consultation',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AdvisorColors.secondary,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: 9),
-                Wrap(
-                  spacing: 7,
-                  runSpacing: 4,
-                  children: [
-                    _RequestActionButton(
-                      label: 'Accept',
-                      isPrimary: true,
-                      onPressed: onAccept,
-                    ),
-                    _RequestActionButton(
-                      label: 'Decline',
-                      isPrimary: false,
-                      onPressed: onReject,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RequestActionButton extends StatelessWidget {
-  const _RequestActionButton({
-    required this.label,
-    required this.isPrimary,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool isPrimary;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 31,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: isPrimary ? AdvisorColors.accent : Colors.white,
-          foregroundColor: isPrimary ? Colors.white : AdvisorColors.accent,
-          side: BorderSide(
-            color: isPrimary ? AdvisorColors.accent : const Color(0xFFE4B29F),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-        ),
-        child: Text(label),
       ),
     );
   }
