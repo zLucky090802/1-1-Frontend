@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../models/advisor_session.dart';
 import '../widgets/advisor_ui_components.dart';
+import 'advisor_agenda_screen.dart';
+import 'advisor_session_details_screen.dart';
 
 class AdvisorHomeScreen extends StatefulWidget {
   const AdvisorHomeScreen({super.key});
@@ -22,6 +25,13 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
     Navigator.pushNamed(context, '/advisor/profile/setup');
   }
 
+  void _openAgenda() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AdvisorAgendaScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,7 +46,7 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
                 delegate: SliverChildListDelegate([
                   _AdvisorHomeHeader(
                     onNotificationsTap: () =>
-                        _showMessage('No tienes notificaciones nuevas.'),
+                        _showMessage('You have no new notifications.'),
                   ),
                   const SizedBox(height: 24),
                   const _TodaySummaryCard(
@@ -45,43 +55,39 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
                   ),
                   const SizedBox(height: 24),
                   AdvisorSectionHeader(
-                    title: 'Solicitudes pendientes',
-                    actionLabel: 'Ver todas',
-                    onAction: () => _showMessage(
-                      'La bandeja completa de solicitudes estará disponible en Agenda.',
-                    ),
+                    title: 'Pending requests',
+                    actionLabel: 'See all',
+                    onAction: _openAgenda,
                   ),
                   const SizedBox(height: 10),
                   if (_hasPendingRequest)
                     _PendingRequestCard(
                       onAccept: () {
                         setState(() => _hasPendingRequest = false);
-                        _showMessage('Solicitud aceptada.');
+                        _showMessage('Request accepted.');
                       },
                       onReject: () {
                         setState(() => _hasPendingRequest = false);
-                        _showMessage('Solicitud rechazada.');
+                        _showMessage('Request declined.');
                       },
                     )
                   else
                     const _EmptyRequestCard(),
                   const SizedBox(height: 24),
                   AdvisorSectionHeader(
-                    title: 'Próximas sesiones',
-                    actionLabel: 'Ver agenda',
-                    onAction: () => _showMessage(
-                      'La agenda del asesor estará disponible próximamente.',
-                    ),
+                    title: 'Upcoming sessions',
+                    actionLabel: 'View agenda',
+                    onAction: _openAgenda,
                   ),
                   const SizedBox(height: 10),
                   const _UpcomingSessionCard(
-                    clientName: 'María Ríos',
-                    schedule: 'Hoy · 10:00 a. m.',
+                    clientName: 'Maria Rios',
+                    schedule: 'Today - 10:00 AM',
                   ),
                   const SizedBox(height: 10),
                   const _UpcomingSessionCard(
-                    clientName: 'Andrés López',
-                    schedule: 'Hoy · 12:00 p. m.',
+                    clientName: 'Andres Lopez',
+                    schedule: 'Today - 12:00 PM',
                   ),
                   const SizedBox(height: 20),
                 ]),
@@ -97,14 +103,10 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
             case 0:
               break;
             case 1:
-              _showMessage(
-                'La agenda del asesor estará disponible próximamente.',
-              );
+              _openAgenda();
               break;
             case 2:
-              _showMessage(
-                'La sección de clientes estará disponible próximamente.',
-              );
+              _showMessage('The clients screen is coming soon.');
               break;
             case 3:
               _openProfileSetup();
@@ -132,7 +134,7 @@ class _AdvisorHomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hola,',
+                'Hello,',
                 style: TextStyle(color: AdvisorColors.secondary, fontSize: 13),
               ),
               SizedBox(height: 1),
@@ -261,7 +263,7 @@ class _PendingRequestCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Asesoría de marketing',
+                  'Marketing consultation',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -275,12 +277,12 @@ class _PendingRequestCard extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     _RequestActionButton(
-                      label: 'Aceptar',
+                      label: 'Accept',
                       isPrimary: true,
                       onPressed: onAccept,
                     ),
                     _RequestActionButton(
-                      label: 'Rechazar',
+                      label: 'Decline',
                       isPrimary: false,
                       onPressed: onReject,
                     ),
@@ -343,7 +345,7 @@ class _EmptyRequestCard extends StatelessWidget {
             Icon(Icons.inbox_outlined, color: Colors.brown.shade200, size: 28),
             const SizedBox(height: 8),
             const Text(
-              'No hay solicitudes nuevas por ahora.',
+              'No new requests right now.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AdvisorColors.secondary, fontSize: 12),
             ),
@@ -365,66 +367,80 @@ class _UpcomingSessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdvisorSurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-      child: Row(
-        children: [
-          AdvisorAvatar(name: clientName, radius: 23),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  clientName,
-                  style: const TextStyle(
-                    color: AdvisorColors.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  schedule,
-                  style: const TextStyle(
-                    color: AdvisorColors.secondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 7),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AdvisorColors.successSoft,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    '✓  Confirmada',
-                    style: TextStyle(
-                      color: AdvisorColors.success,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+    final session = clientName.startsWith('Mar')
+        ? AdvisorSession.maria
+        : AdvisorSession.andres;
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AdvisorSessionDetailsScreen(session: session),
+          ),
+        );
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: AdvisorSurfaceCard(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+        child: Row(
+          children: [
+            AdvisorAvatar(name: clientName, radius: 23),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    clientName,
+                    style: const TextStyle(
+                      color: AdvisorColors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    schedule,
+                    style: const TextStyle(
+                      color: AdvisorColors.secondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AdvisorColors.successSoft,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      '✓  Confirmed',
+                      style: TextStyle(
+                        color: AdvisorColors.success,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Container(
-            width: 1,
-            height: 46,
-            color: AdvisorColors.border,
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-          ),
-          const Icon(
-            Icons.videocam_outlined,
-            color: AdvisorColors.accent,
-            size: 25,
-          ),
-        ],
+            Container(
+              width: 1,
+              height: 46,
+              color: AdvisorColors.border,
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+            ),
+            const Icon(
+              Icons.videocam_outlined,
+              color: AdvisorColors.accent,
+              size: 25,
+            ),
+          ],
+        ),
       ),
     );
   }

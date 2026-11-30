@@ -4,7 +4,9 @@ import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/welcome_screen.dart';
 import 'features/advisor/screens/advisor_home_screen.dart';
+import 'features/advisor/screens/advisor_agenda_screen.dart';
 import 'features/advisor/screens/advisor_consultation_setup_screen.dart';
+import 'features/advisor/screens/advisor_hours_screen.dart';
 import 'core/theme/app_theme.dart';
 
 void main() {
@@ -26,6 +28,8 @@ class AsesoriaApp extends StatelessWidget {
         '/login': (_) => const LoginScreen(),
         '/register': (_) => const RegisterScreen(),
         '/advisor/home': (_) => const AdvisorHomeScreen(),
+        '/advisor/agenda': (_) => const AdvisorAgendaScreen(),
+        '/advisor/hours': (_) => const AdvisorHoursScreen(),
         '/advisor/profile/setup': (_) => const AdvisorConsultationSetupScreen(),
         // '/home': (_) => const HomeScreen(), // TODO: implementar según HOME_REQUIREMENTS.md
         '/home': (_) => const MainLayout(),
