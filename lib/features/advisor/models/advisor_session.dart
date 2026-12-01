@@ -9,6 +9,10 @@ class AdvisorSession {
     this.timeZone = 'Bogotá time',
     this.durationMinutes = 60,
     this.previousSessionCount = 1,
+    this.status = AdvisorSessionStatus.upcoming,
+    this.cancellationNote,
+    this.privateNotes,
+    this.absenceWaitMinutes = 15,
   });
 
   final String clientName;
@@ -20,12 +24,16 @@ class AdvisorSession {
   final String timeZone;
   final int durationMinutes;
   final int previousSessionCount;
+  final AdvisorSessionStatus status;
+  final String? cancellationNote;
+  final String? privateNotes;
+  final int absenceWaitMinutes;
 
   static final maria = AdvisorSession(
     clientName: 'María Ríos',
     title: 'Nutrition follow-up consultation',
-    startsAt: DateTime(2026, 11, 30, 10),
-    endsAt: DateTime(2026, 11, 30, 11),
+    startsAt: DateTime(2026, 12, 2, 10),
+    endsAt: DateTime(2026, 12, 2, 11),
     description:
         'Review María’s nutrition plan and discuss progress since the last session.',
     clientNotes:
@@ -37,8 +45,8 @@ class AdvisorSession {
   static final andres = AdvisorSession(
     clientName: 'Andrés López',
     title: 'Nutrition follow-up consultation',
-    startsAt: DateTime(2026, 11, 30, 12),
-    endsAt: DateTime(2026, 11, 30, 12, 45),
+    startsAt: DateTime(2026, 12, 2, 12),
+    endsAt: DateTime(2026, 12, 2, 12, 45),
     description:
         'Review the client’s progress and agree on the next steps for the plan.',
     clientNotes:
@@ -47,3 +55,5 @@ class AdvisorSession {
     previousSessionCount: 2,
   );
 }
+
+enum AdvisorSessionStatus { upcoming, completed, cancelled, clientAbsent }

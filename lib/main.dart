@@ -26,7 +26,7 @@ class AsesoriaApp extends StatelessWidget {
       title: 'Asesoria 1:1',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialRoute: '/welcome',
+      initialRoute: '/advisor/home',
       routes: {
         '/welcome': (_) => const WelcomeScreen(),
         '/login': (_) => const LoginScreen(),

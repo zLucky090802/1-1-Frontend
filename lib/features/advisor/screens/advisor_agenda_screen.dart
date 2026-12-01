@@ -14,7 +14,7 @@ class AdvisorAgendaScreen extends StatefulWidget {
 }
 
 class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
-  static final DateTime _demoToday = DateTime(2026, 11, 30);
+  static final DateTime _demoToday = DateTime(2026, 12, 2);
   DateTime _selectedDate = _demoToday;
   _AgendaView _view = _AgendaView.week;
 
