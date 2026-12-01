@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/advisor_follow_up_task.dart';
 import '../../progress/data/client_progress_demo_store.dart';
 import '../../progress/models/client_progress_indicator.dart';
 import '../../progress/screens/progress_indicator_details_screen.dart';
@@ -8,6 +9,9 @@ import '../models/advisor_client.dart';
 import '../widgets/advisor_ui_components.dart';
 import 'advisor_client_progress_screen.dart';
 import 'advisor_plan_tasks_screen.dart';
+import 'advisor_task_editor_screen.dart';
+
+enum _ClientTaskFilter { all, pending, inProgress, completed }
 
 class AdvisorClientProgressDashboardScreen extends StatefulWidget {
   const AdvisorClientProgressDashboardScreen({
@@ -30,6 +34,9 @@ class _AdvisorClientProgressDashboardScreenState
   ProgressIndicatorKind? _kindFilter;
   String _statusFilter = 'tracking';
   String? _trendIndicatorId;
+  late final List<AdvisorFollowUpTask> _clientTasks =
+      _sampleClientTasks(widget.client);
+  _ClientTaskFilter _taskFilter = _ClientTaskFilter.all;
 
   List<ClientProgressIndicator> get _allIndicators =>
       ClientProgressDemoStore.forClient(widget.client.id);
@@ -115,8 +122,8 @@ class _AdvisorClientProgressDashboardScreenState
     });
   }
 
-  void _openTasks() {
-    Navigator.push(
+  Future<void> _openTasks() async {
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
         builder: (_) => AdvisorPlanTasksScreen(
@@ -124,8 +131,77 @@ class _AdvisorClientProgressDashboardScreenState
           planTitle: widget.client.planTitle,
           completedTaskCount: widget.client.completedTasks,
           totalTaskCount: widget.client.totalTasks,
+          initialTasks: _clientTasks,
         ),
       ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  List<AdvisorFollowUpTask> get _filteredClientTasks => _clientTasks.where((task) {
+    return switch (_taskFilter) {
+      _ClientTaskFilter.all => true,
+      _ClientTaskFilter.pending =>
+        task.status == AdvisorTaskStatus.active && task.completedSteps == 0,
+      _ClientTaskFilter.inProgress =>
+        task.status == AdvisorTaskStatus.active && task.completedSteps > 0,
+      _ClientTaskFilter.completed => task.status == AdvisorTaskStatus.completed,
+    };
+  }).toList();
+
+  Future<void> _createClientTask() async {
+    final task = await Navigator.push<AdvisorFollowUpTask>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorTaskEditorScreen(clientName: widget.client.name),
+      ),
+    );
+    if (task == null || !mounted) return;
+    setState(() {
+      _clientTasks.insert(0, task);
+      _taskFilter = _ClientTaskFilter.all;
+    });
+  }
+
+  Future<void> _editClientTask(AdvisorFollowUpTask task) async {
+    final updated = await Navigator.push<AdvisorFollowUpTask>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorTaskEditorScreen(
+          task: task,
+          clientName: widget.client.name,
+        ),
+      ),
+    );
+    if (updated == null || !mounted) return;
+    setState(() {
+      final index = _clientTasks.indexWhere((item) => item.id == updated.id);
+      if (index != -1) _clientTasks[index] = updated;
+    });
+  }
+
+  Future<void> _removeClientTask(AdvisorFollowUpTask task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Retirar tarea'),
+        content: Text('¿Quieres retirar “${task.title}” del plan de ${widget.client.name}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Conservar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Retirar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _clientTasks.removeWhere((item) => item.id == task.id));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('La tarea se retiró del plan.')),
     );
   }
 
@@ -355,62 +431,123 @@ class _AdvisorClientProgressDashboardScreenState
     const _PrivacyHint(),
   ];
 
-  List<Widget> _buildTasks() => [
-    const Text(
-      'Tareas',
-      style: TextStyle(
-        color: AdvisorColors.ink,
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-    const SizedBox(height: 3),
-    const Text(
-      'El trabajo acordado con este cliente.',
-      style: TextStyle(color: AdvisorColors.secondary, fontSize: 13),
-    ),
-    const SizedBox(height: 14),
-    if (widget.client.totalTasks == 0)
-      const _EmptyState(message: 'No hay tareas asignadas todavía.')
-    else
-      AdvisorSurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.client.planTitle,
-              style: const TextStyle(
+  List<Widget> _buildTasks() {
+    final completedCount = _clientTasks
+        .where((task) => task.status == AdvisorTaskStatus.completed)
+        .length;
+    final totalCount = _clientTasks.length;
+    final progress = totalCount == 0 ? 0.0 : completedCount / totalCount;
+
+    return [
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Tareas',
+              style: TextStyle(
                 color: AdvisorColors.ink,
-                fontSize: 16,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 12),
-            Text('${widget.client.completedTasks} de ${widget.client.totalTasks} completadas'),
-            const SizedBox(height: 9),
-            LinearProgressIndicator(
-              value: widget.client.completedTasks / widget.client.totalTasks,
-              color: AdvisorColors.accent,
-              backgroundColor: AdvisorColors.accentSoft,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Las tareas conservan sus propios estados y se consultan por separado de los indicadores.',
-              style: TextStyle(color: AdvisorColors.secondary, fontSize: 12),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: _openTasks,
-                icon: const Icon(Icons.open_in_new, size: 16),
-                label: const Text('Abrir tareas'),
+          ),
+          Material(
+            color: AdvisorColors.accent,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              onTap: _createClientTask,
+              borderRadius: BorderRadius.circular(14),
+              child: const SizedBox(
+                width: 44,
+                height: 44,
+                child: Icon(Icons.add_rounded, color: Colors.white, size: 25),
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+      const SizedBox(height: 13),
+      _ClientTaskFilters(
+        selected: _taskFilter,
+        onSelected: (filter) => setState(() => _taskFilter = filter),
+      ),
+      const SizedBox(height: 16),
+      InkWell(
+        onTap: _openTasks,
+        borderRadius: BorderRadius.circular(18),
+        child: AdvisorSurfaceCard(
+          padding: const EdgeInsets.all(15),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AdvisorColors.accentSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(Icons.track_changes_rounded, color: AdvisorColors.accent),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.client.planTitle,
+                      style: const TextStyle(
+                        color: AdvisorColors.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '$completedCount de $totalCount tareas completadas',
+                      style: const TextStyle(color: AdvisorColors.secondary, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AdvisorColors.secondary),
+            ],
+          ),
         ),
       ),
-  ];
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 9, 2, 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            color: AdvisorColors.accent,
+            backgroundColor: AdvisorColors.accentSoft,
+          ),
+        ),
+      ),
+      const SizedBox(height: 17),
+      if (_filteredClientTasks.isEmpty)
+        _ClientTasksEmptyState(
+          filter: _taskFilter,
+          onCreate: _createClientTask,
+        )
+      else
+        ..._filteredClientTasks.map(
+          (task) => Padding(
+            padding: const EdgeInsets.only(bottom: 11),
+            child: _ClientProgressTaskCard(
+              task: task,
+              clientName: widget.client.name,
+              onTap: () => _editClientTask(task),
+              onEdit: () => _editClientTask(task),
+              onRemove: () => _removeClientTask(task),
+            ),
+          ),
+        ),
+      const SizedBox(height: 8),
+      const _PrivacyHint(),
+    ];
+  }
 
   int get _activeFilterCount =>
       (_kindFilter == null ? 0 : 1) + (_statusFilter == 'tracking' ? 0 : 1);
@@ -457,6 +594,409 @@ class _DashboardTabs extends StatelessWidget {
     ))),
   );
 }
+
+class _ClientTaskFilters extends StatelessWidget {
+  const _ClientTaskFilters({required this.selected, required this.onSelected});
+
+  final _ClientTaskFilter selected;
+  final ValueChanged<_ClientTaskFilter> onSelected;
+
+  static const _options = [
+    (_ClientTaskFilter.all, 'Todas'),
+    (_ClientTaskFilter.pending, 'Pendientes'),
+    (_ClientTaskFilter.inProgress, 'En curso'),
+    (_ClientTaskFilter.completed, 'Completadas'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: _options.map((option) {
+        final isSelected = selected == option.$1;
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(option.$2),
+            selected: isSelected,
+            onSelected: (_) => onSelected(option.$1),
+            showCheckmark: false,
+            selectedColor: AdvisorColors.accent,
+            backgroundColor: Colors.white,
+            side: BorderSide(
+              color: isSelected ? AdvisorColors.accent : AdvisorColors.border,
+            ),
+            labelStyle: TextStyle(
+              color: isSelected ? Colors.white : AdvisorColors.ink,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+          ),
+        );
+      }).toList(),
+    ),
+  );
+}
+
+class _ClientProgressTaskCard extends StatelessWidget {
+  const _ClientProgressTaskCard({
+    required this.task,
+    required this.clientName,
+    required this.onTap,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  final AdvisorFollowUpTask task;
+  final String clientName;
+  final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  bool get _isCompleted => task.status == AdvisorTaskStatus.completed;
+  bool get _isDraft => task.status == AdvisorTaskStatus.draft;
+  bool get _isInProgress =>
+      task.status == AdvisorTaskStatus.active && task.completedSteps > 0;
+  double get _stepProgress => task.steps.isEmpty
+      ? 0
+      : (task.completedSteps / task.steps.length).clamp(0.0, 1.0).toDouble();
+  String get _status => _isCompleted
+      ? 'Completada'
+      : _isDraft
+      ? 'Borrador'
+      : _isInProgress
+      ? 'En curso'
+      : 'Pendiente';
+
+  @override
+  Widget build(BuildContext context) {
+    final stateColor = _isCompleted
+        ? AdvisorColors.success
+        : _isInProgress
+        ? const Color(0xFFB77623)
+        : AdvisorColors.secondary;
+    final stateBackground = _isCompleted
+        ? AdvisorColors.successSoft
+        : _isInProgress
+        ? const Color(0xFFFFF0D8)
+        : const Color(0xFFF2ECE8);
+    final icon = _isCompleted
+        ? Icons.check_rounded
+        : _isInProgress
+        ? Icons.play_arrow_rounded
+        : _isDraft
+        ? Icons.edit_note_rounded
+        : Icons.calendar_month_outlined;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: AdvisorSurfaceCard(
+        padding: const EdgeInsets.fromLTRB(13, 13, 8, 13),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: stateBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: stateColor, size: 21),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          task.title,
+                          style: const TextStyle(
+                            color: AdvisorColors.ink,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      _ClientTaskStatusPill(
+                        label: _status,
+                        color: stateColor,
+                        background: stateBackground,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    _isCompleted
+                        ? 'Completada · ${_taskDate(task.dueDate)}'
+                        : 'Vence ${_taskDate(task.dueDate)}',
+                    style: const TextStyle(
+                      color: AdvisorColors.secondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (task.steps.isNotEmpty && !_isCompleted) ...[
+                    const SizedBox(height: 9),
+                    Text(
+                      '${task.completedSteps} de ${task.steps.length} pasos',
+                      style: const TextStyle(
+                        color: AdvisorColors.secondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: _isDraft ? 0 : _stepProgress,
+                        minHeight: 5,
+                        color: stateColor,
+                        backgroundColor: stateBackground,
+                      ),
+                    ),
+                  ],
+                  if (_isInProgress) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '$clientName reportó avance hoy',
+                      style: const TextStyle(
+                        color: AdvisorColors.secondary,
+                        fontSize: 11,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                  if (task.resources.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 5,
+                      children: task.resources.map(_ClientTaskResourcePill.new).toList(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 140),
+              icon: const Icon(Icons.more_vert_rounded, size: 20),
+              onSelected: (value) {
+                if (value == 'edit') onEdit();
+                if (value == 'remove') onRemove();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'edit', child: Text('Editar tarea')),
+                PopupMenuItem(value: 'remove', child: Text('Retirar tarea')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClientTaskStatusPill extends StatelessWidget {
+  const _ClientTaskStatusPill({
+    required this.label,
+    required this.color,
+    required this.background,
+  });
+
+  final String label;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+class _ClientTaskResourcePill extends StatelessWidget {
+  const _ClientTaskResourcePill(this.resource);
+  final AdvisorTaskResource resource;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    decoration: BoxDecoration(
+      color: AdvisorColors.accentSoft.withValues(alpha: .72),
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          resource.kind == AdvisorResourceKind.video
+              ? Icons.play_circle_outline_rounded
+              : Icons.attach_file_rounded,
+          size: 14,
+          color: AdvisorColors.accent,
+        ),
+        const SizedBox(width: 5),
+        Text(
+          resource.name,
+          style: const TextStyle(color: AdvisorColors.ink, fontSize: 11),
+        ),
+      ],
+    ),
+  );
+}
+
+class _ClientTasksEmptyState extends StatelessWidget {
+  const _ClientTasksEmptyState({required this.filter, required this.onCreate});
+
+  final _ClientTaskFilter filter;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) => AdvisorSurfaceCard(
+    padding: const EdgeInsets.all(20),
+    child: Column(
+      children: [
+        const Icon(Icons.checklist_rounded, color: AdvisorColors.accent, size: 32),
+        const SizedBox(height: 8),
+        Text(
+          filter == _ClientTaskFilter.all
+              ? 'Aún no hay tareas para este cliente.'
+              : 'No hay tareas en este estado.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AdvisorColors.ink, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Asigna una tarea para continuar el seguimiento.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AdvisorColors.secondary, fontSize: 12),
+        ),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          onPressed: onCreate,
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text('Nueva tarea'),
+        ),
+      ],
+    ),
+  );
+}
+
+List<AdvisorFollowUpTask> _sampleClientTasks(AdvisorClient client) {
+  final now = DateTime.now();
+  final prototypes = client.name.startsWith('Dan')
+      ? [
+          AdvisorFollowUpTask(
+            id: 'daniel_goal',
+            title: 'Definir objetivo del mes',
+            description: 'Acordar el foco de trabajo para este mes.',
+            steps: ['Elegir un objetivo concreto'],
+            dueDate: now.subtract(const Duration(days: 11)),
+            status: AdvisorTaskStatus.completed,
+            resources: const [
+              AdvisorTaskResource(name: 'Guía PDF', kind: AdvisorResourceKind.file),
+            ],
+            completedSteps: 1,
+          ),
+          AdvisorFollowUpTask(
+            id: 'daniel_presentation',
+            title: 'Practicar presentación de 3 min',
+            description: 'Ensayar una presentación breve y registrar una reflexión.',
+            steps: ['Elegir tema', 'Preparar estructura', 'Practicar', 'Registrar reflexión'],
+            dueDate: now.add(const Duration(days: 4)),
+            status: AdvisorTaskStatus.active,
+            completedSteps: 2,
+          ),
+          AdvisorFollowUpTask(
+            id: 'daniel_session_material',
+            title: 'Preparar material para la próxima sesión',
+            description: 'Reunir los ejemplos que quieras revisar con tu asesor.',
+            steps: [],
+            dueDate: now.add(const Duration(days: 7)),
+            status: AdvisorTaskStatus.active,
+            resources: const [
+              AdvisorTaskResource(
+                name: 'Video de referencia',
+                kind: AdvisorResourceKind.video,
+              ),
+            ],
+          ),
+          AdvisorFollowUpTask(
+            id: 'daniel_reflection',
+            title: 'Registrar reflexión de la semana',
+            description: 'Anotar qué funcionó y qué quieres seguir practicando.',
+            steps: ['Escribir reflexión'],
+            dueDate: now.subtract(const Duration(days: 3)),
+            status: AdvisorTaskStatus.completed,
+            completedSteps: 1,
+          ),
+        ]
+      : AdvisorFollowUpTask.samples(clientName: client.name);
+
+  final total = client.totalTasks.clamp(0, 20).toInt();
+  final completedTarget = client.completedTasks.clamp(0, total).toInt();
+  var completedAssigned = 0;
+  return List<AdvisorFollowUpTask>.generate(total, (index) {
+    final prototype = prototypes[index % prototypes.length];
+    final shouldBeCompleted =
+        (index == 0 && completedTarget > 0) ||
+        (index >= 3 && completedAssigned < completedTarget) ||
+        (index == 2 && completedAssigned < completedTarget && total < 4) ||
+        (index == 1 && total == completedTarget);
+    final isProgress =
+        index == 1 && total > 1 && completedTarget < total;
+    final isCompleted = shouldBeCompleted && completedAssigned < completedTarget;
+    if (isCompleted) completedAssigned++;
+    final status = isCompleted
+        ? AdvisorTaskStatus.completed
+        : prototype.status == AdvisorTaskStatus.draft && index >= 3
+        ? AdvisorTaskStatus.draft
+        : AdvisorTaskStatus.active;
+    final steps = List<String>.of(prototype.steps);
+    final completedSteps = isCompleted
+        ? steps.length
+        : isProgress
+        ? (steps.length < 2 ? steps.length : 2)
+        : 0;
+    final dueDate = isCompleted
+        ? now.subtract(Duration(days: 11 - index))
+        : now.add(Duration(days: index == 1 ? 4 : 7 + index));
+    return AdvisorFollowUpTask(
+      id: '${client.id}_${prototype.id}_$index',
+      title: prototype.title,
+      description: prototype.description,
+      steps: steps,
+      dueDate: dueDate,
+      status: status,
+      resources: List.of(prototype.resources),
+      completedSteps: completedSteps,
+    );
+  });
+}
+
+const _taskMonthNames = [
+  '', 'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+];
+
+String _taskDate(DateTime date) => '${date.day} ${_taskMonthNames[date.month]}';
 
 class _OverviewShortcutCard extends StatelessWidget {
   const _OverviewShortcutCard({

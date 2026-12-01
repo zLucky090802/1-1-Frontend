@@ -12,25 +12,35 @@ class AdvisorPlanTasksScreen extends StatefulWidget {
     this.planTitle = 'Plan de bienestar',
     this.completedTaskCount = 3,
     this.totalTaskCount = 5,
+    this.initialTasks,
   });
 
   final String clientName;
   final String planTitle;
   final int completedTaskCount;
   final int totalTaskCount;
+  final List<AdvisorFollowUpTask>? initialTasks;
 
   @override
   State<AdvisorPlanTasksScreen> createState() => _AdvisorPlanTasksScreenState();
 }
 
 class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
-  late final List<AdvisorFollowUpTask> _tasks = AdvisorFollowUpTask.samples(
-    clientName: widget.clientName,
-  );
+  late final List<AdvisorFollowUpTask> _tasks =
+      widget.initialTasks ??
+      AdvisorFollowUpTask.samples(clientName: widget.clientName);
   AdvisorTaskStatus _filter = AdvisorTaskStatus.active;
 
   List<AdvisorFollowUpTask> get _visibleTasks =>
       _tasks.where((task) => task.status == _filter).toList();
+
+  int get _completedCount => widget.initialTasks == null
+      ? widget.completedTaskCount
+      : _tasks.where((task) => task.status == AdvisorTaskStatus.completed).length;
+
+  int get _totalCount => widget.initialTasks == null
+      ? widget.totalTaskCount
+      : _tasks.length;
 
   Future<void> _createTask() async {
     final task = await Navigator.push<AdvisorFollowUpTask>(
@@ -71,9 +81,9 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final progress = widget.totalTaskCount == 0
+    final progress = _totalCount == 0
         ? 0.0
-        : widget.completedTaskCount / widget.totalTaskCount;
+        : _completedCount / _totalCount;
 
     return Scaffold(
       backgroundColor: AdvisorColors.canvas,
@@ -175,7 +185,7 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.completedTaskCount} de ${widget.totalTaskCount} tareas completadas',
+                                    '$_completedCount de $_totalCount tareas completadas',
                                     style: const TextStyle(
                                       color: AdvisorColors.secondary,
                                       fontSize: 13,
