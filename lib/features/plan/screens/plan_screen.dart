@@ -4,6 +4,7 @@ import '../../advisors/models/advisor_model.dart';
 import '../../advisors/screens/advisor_profile_screen.dart';
 import 'session_details_page.dart';
 import 'task_datails_screen.dart';
+import 'client_progress_screen.dart';
 
 
 class PlanPage extends StatefulWidget {
@@ -70,6 +71,10 @@ class _PlanPageState extends State<PlanPage> {
 
               // 2. Tarjeta "This week" colocada de primera
               _buildWeeklyProgressCard(),
+
+              const SizedBox(height: 24),
+
+              _buildClientProgressCard(),
 
               const SizedBox(height: 24),
 
@@ -197,6 +202,64 @@ class _PlanPageState extends State<PlanPage> {
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildClientProgressCard() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFE4D8),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: InkWell(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ClientProgressScreen()),
+        ),
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.8),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.insights_outlined,
+                  color: Color(0xFF4A2E2C),
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Mi progreso',
+                      style: TextStyle(
+                        color: Color(0xFF4A2E2C),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'Consulta y registra tus avances',
+                      style: TextStyle(color: Color(0xFF74645E), fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Color(0xFF4A2E2C)),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../models/advisor_session.dart';
 import '../widgets/advisor_ui_components.dart';
 import 'advisor_plan_tasks_screen.dart';
 import 'advisor_session_details_screen.dart';
+import 'advisor_client_progress_dashboard_screen.dart';
 
 class AdvisorClientDetailsScreen extends StatelessWidget {
   const AdvisorClientDetailsScreen({super.key, required this.client});
@@ -34,6 +35,15 @@ class AdvisorClientDetailsScreen extends StatelessWidget {
           completedTaskCount: client.completedTasks,
           totalTaskCount: client.totalTasks,
         ),
+      ),
+    );
+  }
+
+  void _openProgress(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorClientProgressDashboardScreen(client: client),
       ),
     );
   }
@@ -118,7 +128,7 @@ class AdvisorClientDetailsScreen extends StatelessWidget {
                       const SizedBox(width: 9),
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => _openTasks(context),
+                          onPressed: () => _openProgress(context),
                           icon: const Icon(Icons.bar_chart_rounded, size: 17),
                           label: const Text('Ver progreso'),
                           style: OutlinedButton.styleFrom(

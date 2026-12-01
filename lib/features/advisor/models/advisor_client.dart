@@ -64,7 +64,31 @@ class AdvisorClient {
     ],
   );
 
+  static final daniel = AdvisorClient(
+    id: 'daniel',
+    name: 'Daniel Espitia',
+    profession: 'Coaching personal',
+    lastActivity: 'Última actualización · Hoy',
+    chatPreview: 'Esta semana registré un nuevo avance.',
+    unreadCount: 0,
+    isActive: true,
+    nextSessionLabel: 'Próxima sesión por confirmar',
+    nextSessionAt: null,
+    timeZone: 'Bogotá (UTC−5)',
+    planTitle: 'Objetivos personales',
+    completedTasks: 2,
+    totalTasks: 4,
+    history: [
+      AdvisorClientSession(
+        title: 'Sesión de seguimiento',
+        dateLabel: 'Hoy · Completada',
+        completed: true,
+      ),
+    ],
+  );
+
   static final all = <AdvisorClient>[
+    daniel,
     maria,
     AdvisorClient(
       id: 'andres',
