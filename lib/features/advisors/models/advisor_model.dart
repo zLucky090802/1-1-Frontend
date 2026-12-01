@@ -23,6 +23,9 @@ class Advisor {
   final List<AdvisorReview> reviews;
   final double price;
   final int durationMinutes;
+  final int yearsExperience;
+  final List<AdvisorExperience> experience;
+  final List<AdvisorCredential> credentials;
 
   Advisor({
     required this.name,
@@ -35,5 +38,36 @@ class Advisor {
     required this.reviews,
     required this.price,
     required this.durationMinutes,
+    this.yearsExperience = 0,
+    this.experience = const [],
+    this.credentials = const [],
   });
+}
+
+class AdvisorExperience {
+  const AdvisorExperience({
+    required this.position,
+    required this.organization,
+    required this.period,
+    required this.description,
+  });
+
+  final String position;
+  final String organization;
+  final String period;
+  final String description;
+}
+
+class AdvisorCredential {
+  const AdvisorCredential({
+    required this.title,
+    required this.issuer,
+    required this.year,
+    this.fileName,
+  });
+
+  final String title;
+  final String issuer;
+  final String year;
+  final String? fileName;
 }

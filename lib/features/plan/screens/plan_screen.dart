@@ -254,6 +254,29 @@ class _PlanPageState extends State<PlanPage> {
                 reviews: [],
                 price: 120,
                 durationMinutes: 45,
+                yearsExperience: 6,
+                experience: [
+                  AdvisorExperience(
+                    position: '${advisorData['role']} Consultant',
+                    organization: 'Independent practice',
+                    period: '2020–Present',
+                    description: 'One-to-one guidance tailored to each client’s goals.',
+                  ),
+                  AdvisorExperience(
+                    position: 'Associate Advisor',
+                    organization: 'Open Path Studio',
+                    period: '2018–2020',
+                    description: 'Supported clients through structured follow-up sessions.',
+                  ),
+                ],
+                credentials: const [
+                  AdvisorCredential(
+                    title: 'Professional Practice Certificate',
+                    issuer: 'Open Learning Institute',
+                    year: '2022',
+                    fileName: 'professional-practice-certificate.pdf',
+                  ),
+                ],
               );
 
               Navigator.push(
