@@ -296,7 +296,11 @@ Widget _buildSessionCard({required String name, required String time, required S
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const SessionDetailsPage(),
+            builder: (context) => SessionDetailsPage(
+              advisorName: name,
+              dateLabel: time,
+              imageUrl: imageUrl,
+            ),
           ),
         );
       },
