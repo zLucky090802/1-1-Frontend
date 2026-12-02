@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../reviews/screens/client_review_form_screen.dart';
+
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -185,20 +187,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   // Tarjeta de sesión individual
   Widget _buildSessionCard(Map<String, dynamic> session) {
-    String status = session['status'];
-    Color statusColor;
-    Color statusBgColor;
-
-    if (status == 'Completed') {
-      statusColor = const Color(0xFF4CAF50);
-      statusBgColor = Colors.white;
-    } else if (status == 'Upcoming') {
-      statusColor = const Color(0xFFE8997D);
-      statusBgColor = Colors.white;
-    } else {
-      statusColor = const Color(0xFFE53935); // Cancelled
-      statusBgColor = Colors.white;
-    }
+    final status = session['status'] as String;
+    final review = session['review'] as ClientReviewSubmission?;
+    final statusColor = switch (status) {
+      'Completed' => const Color(0xFF4CAF50),
+      'Upcoming' => const Color(0xFFE8997D),
+      _ => const Color(0xFFE53935),
+    };
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
@@ -214,70 +209,132 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
         children: [
-          // Imagen del asesor
-          ClipRRect(
-            borderRadius: BorderRadius.circular(50),
-            child: Image.network(
-              session['image'],
-              width: 56,
-              height: 56,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: 16),
-          // Información principal
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  session['advisor'],
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF2C1D11),
-                  ),
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(50),
+                child: Image.network(
+                  session['image'] as String,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  session['category'],
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      session['advisor'] as String,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2C1D11),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      session['category'] as String,
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      session['date'] as String,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF2C1D11),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: statusColor, width: 1.2),
+                ),
+                child: Text(
+                  status,
                   style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey.shade600,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: statusColor,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  session['date'],
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF2C1D11),
+              ),
+            ],
+          ),
+          if (status == 'Completed') ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                if (review != null) ...[
+                  const Icon(Icons.star_rounded, color: Color(0xFFF2A98D), size: 18),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Tu calificación: ${review.rating}/5',
+                    style: const TextStyle(
+                      color: Color(0xFF7A6259),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ] else
+                  const Expanded(
+                    child: Text(
+                      '¿Cómo fue esta sesión?',
+                      style: TextStyle(color: Color(0xFF7A6259), fontSize: 12),
+                    ),
+                  ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () => _reviewSession(session),
+                  icon: Icon(
+                    review == null ? Icons.star_outline_rounded : Icons.edit_outlined,
+                    size: 17,
+                  ),
+                  label: Text(review == null ? 'Dejar reseña' : 'Editar reseña'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF4A2E2C),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                 ),
               ],
             ),
-          ),
-          // Etiqueta de Estado con borde
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: statusBgColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: statusColor, width: 1.2),
-            ),
-            child: Text(
-              status,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: statusColor,
-              ),
-            ),
-          ),
+          ],
         ],
+      ),
+    );
+  }
+
+  Future<void> _reviewSession(Map<String, dynamic> session) async {
+    final existingReview = session['review'] as ClientReviewSubmission?;
+    final submission = await Navigator.push<ClientReviewSubmission>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ClientReviewFormScreen(
+          advisorName: session['advisor'] as String,
+          advisorProfession: session['category'] as String,
+          sessionDate: session['date'] as String,
+          durationMinutes: 45,
+          initialReview: existingReview,
+        ),
+      ),
+    );
+    if (submission == null || !mounted) return;
+    setState(() => session['review'] = submission);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          existingReview == null ? 'Reseña enviada.' : 'Reseña actualizada.',
+        ),
       ),
     );
   }

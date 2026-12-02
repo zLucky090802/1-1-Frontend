@@ -42,6 +42,35 @@ class AdvisorProfileScreen extends StatelessWidget {
       ],
       price: 150,
       durationMinutes: 45,
+      yearsExperience: 8,
+      experience: const [
+        AdvisorExperience(
+          position: 'Professional astrologer',
+          organization: 'Independent practice',
+          period: '2019–Present',
+          description: 'One-to-one readings focused on personal direction and relationships.',
+        ),
+        AdvisorExperience(
+          position: 'Astrology consultant',
+          organization: 'Casa Astral',
+          period: '2016–2019',
+          description: 'Prepared birth chart consultations and guided small group workshops.',
+        ),
+      ],
+      credentials: const [
+        AdvisorCredential(
+          title: 'Certificate in Vedic Astrology',
+          issuer: 'Institute of Vedic Studies',
+          year: '2022',
+          fileName: 'vedic-astrology-certificate.pdf',
+        ),
+        AdvisorCredential(
+          title: 'Advanced Birth Chart Interpretation',
+          issuer: 'Casa Astral Academy',
+          year: '2019',
+          fileName: 'birth-chart-diploma.pdf',
+        ),
+      ],
     );
 
     const primaryColor = Color(0xFFC47B58); 
@@ -139,6 +168,27 @@ class AdvisorProfileScreen extends StatelessWidget {
                           currentAdvisor.role,
                           style: const TextStyle(fontSize: 14, color: Colors.black54),
                         ),
+                        if (currentAdvisor.yearsExperience > 0) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.72),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.work_outline, size: 15, color: primaryColor),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${currentAdvisor.yearsExperience} years of experience',
+                                  style: const TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -183,6 +233,24 @@ class AdvisorProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
+
+                  if (currentAdvisor.experience.isNotEmpty) ...[
+                    const Text('Professional experience', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+                    const SizedBox(height: 10),
+                    ...currentAdvisor.experience.map(
+                      (item) => _ProfessionalExperienceCard(experience: item),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+
+                  if (currentAdvisor.credentials.isNotEmpty) ...[
+                    const Text('Diplomas & certificates', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+                    const SizedBox(height: 10),
+                    ...currentAdvisor.credentials.map(
+                      (credential) => _PublicCredentialCard(credential: credential),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
                   
                   const Text('Specialities', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
                   const SizedBox(height: 12),
@@ -336,4 +404,102 @@ class AdvisorProfileScreen extends StatelessWidget {
       },
     );
   }
+}
+
+class _ProfessionalExperienceCard extends StatelessWidget {
+  const _ProfessionalExperienceCard({required this.experience});
+
+  final AdvisorExperience experience;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(bottom: 9),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.82),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE9D9CE)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF9E8DC),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.work_outline, color: Color(0xFFC47B58), size: 20),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(experience.position, style: const TextStyle(color: Color(0xFF2C1D11), fontSize: 14, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text('${experience.organization} · ${experience.period}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              const SizedBox(height: 7),
+              Text(experience.description, style: const TextStyle(color: Color(0xFF685B52), fontSize: 12, height: 1.4)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _PublicCredentialCard extends StatelessWidget {
+  const _PublicCredentialCard({required this.credential});
+
+  final AdvisorCredential credential;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(bottom: 9),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.82),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE9D9CE)),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF9E8DC),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.workspace_premium_outlined, color: Color(0xFFC47B58), size: 20),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(credential.title, style: const TextStyle(color: Color(0xFF2C1D11), fontSize: 14, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text('${credential.issuer} · ${credential.year}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              if (credential.fileName != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.attach_file, color: Color(0xFFC47B58), size: 15),
+                    const SizedBox(width: 3),
+                    Expanded(child: Text(credential.fileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF8B5B43), fontSize: 11))),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

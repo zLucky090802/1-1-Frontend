@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../widgets/advisor_ui_components.dart';
 import 'advisor_agenda_screen.dart';
+import 'advisor_reviews_screen.dart';
 
 class AdvisorAccountScreen extends StatefulWidget {
   const AdvisorAccountScreen({super.key});
@@ -283,6 +284,23 @@ class _AdvisorAccountScreenState extends State<AdvisorAccountScreen> {
                       onTap: () => Navigator.pushNamed(
                         context,
                         '/advisor/profile/setup',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const _SettingsHeading('Actividad'),
+                  const SizedBox(height: 10),
+                  AdvisorSurfaceCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: _SettingsRow(
+                      icon: Icons.star_outline_rounded,
+                      title: 'Reseñas recibidas',
+                      subtitle: 'Consulta calificaciones y comentarios',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AdvisorReviewsScreen(),
+                        ),
                       ),
                     ),
                   ),

@@ -35,6 +35,25 @@ class _SearchScreenState extends State<SearchScreen> {
       reviews: [],
       price: 150.0,
       durationMinutes: 60,
+      yearsExperience: 7,
+      experience: const [
+        AdvisorExperience(
+          position: 'Digital Marketing Strategist',
+          organization: 'Río Studio',
+          period: '2021–Present',
+          description: 'Builds growth plans and positioning strategies for small businesses.',
+        ),
+        AdvisorExperience(
+          position: 'Content Marketing Lead',
+          organization: 'Norte Agency',
+          period: '2018–2021',
+          description: 'Led content campaigns across social and search channels.',
+        ),
+      ],
+      credentials: const [
+        AdvisorCredential(title: 'Digital Marketing Professional Certificate', issuer: 'Google', year: '2023', fileName: 'digital-marketing-certificate.pdf'),
+        AdvisorCredential(title: 'Brand Strategy Diploma', issuer: 'Universidad de los Andes', year: '2020'),
+      ],
     ),
     Advisor(
       name: 'Carlos Mendoza',
@@ -49,6 +68,25 @@ class _SearchScreenState extends State<SearchScreen> {
       reviews: [],
       price: 120.0,
       durationMinutes: 45,
+      yearsExperience: 9,
+      experience: const [
+        AdvisorExperience(
+          position: 'Cloud Solutions Architect',
+          organization: 'NubeLabs',
+          period: '2020–Present',
+          description: 'Designs secure cloud platforms and guides teams through migrations.',
+        ),
+        AdvisorExperience(
+          position: 'Software Engineer',
+          organization: 'Techworks',
+          period: '2016–2020',
+          description: 'Built and maintained web services for financial products.',
+        ),
+      ],
+      credentials: const [
+        AdvisorCredential(title: 'AWS Certified Solutions Architect', issuer: 'Amazon Web Services', year: '2024', fileName: 'aws-solutions-architect.pdf'),
+        AdvisorCredential(title: 'Computer Systems Engineering', issuer: 'Universidad Nacional', year: '2016'),
+      ],
     ),
   ];
 
