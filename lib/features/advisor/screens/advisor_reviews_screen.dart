@@ -1,29 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../reviews/data/review_demo_store.dart';
 import '../widgets/advisor_ui_components.dart';
 
 enum _ReviewFilter { all, withComment, withoutComment }
 
-class _ReceivedReview {
-  _ReceivedReview({
-    required this.clientName,
-    required this.date,
-    required this.rating,
-    required this.sessionTitle,
-    this.comment = '',
-    this.reported = false,
+class AdvisorReviewsScreen extends StatefulWidget {
+  const AdvisorReviewsScreen({
+    super.key,
+    this.advisorName = 'Daniel Espitia',
   });
 
-  final String clientName;
-  final DateTime date;
-  final int rating;
-  final String sessionTitle;
-  final String comment;
-  bool reported;
-}
-
-class AdvisorReviewsScreen extends StatefulWidget {
-  const AdvisorReviewsScreen({super.key});
+  final String advisorName;
 
   @override
   State<AdvisorReviewsScreen> createState() => _AdvisorReviewsScreenState();
@@ -32,39 +20,11 @@ class AdvisorReviewsScreen extends StatefulWidget {
 class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
   _ReviewFilter _filter = _ReviewFilter.all;
   String _sort = 'Más recientes';
-  final List<_ReceivedReview> _reviews = [
-    _ReceivedReview(
-      clientName: 'Daniel Espitia',
-      date: DateTime(2026, 11, 20),
-      rating: 5,
-      sessionTitle: 'Coaching personal · Sesión completada',
-      comment:
-          'Me ayudó a ordenar mis ideas y salir con pasos concretos para avanzar.',
-    ),
-    _ReceivedReview(
-      clientName: 'Sofía Torres',
-      date: DateTime(2026, 11, 18),
-      rating: 4,
-      sessionTitle: 'Orientación profesional · Sesión completada',
-      comment: 'La sesión fue clara y práctica. Me llevo buenas herramientas.',
-    ),
-    _ReceivedReview(
-      clientName: 'Carlos Méndez',
-      date: DateTime(2026, 11, 15),
-      rating: 5,
-      sessionTitle: 'Asesoría de marketing · Sesión completada',
-      comment:
-          'Aterrizamos la estrategia y ahora tengo claro qué probar primero.',
-    ),
-    _ReceivedReview(
-      clientName: 'Ana Martínez',
-      date: DateTime(2026, 11, 12),
-      rating: 3,
-      sessionTitle: 'Consulta de nutrición · Sesión completada',
-    ),
-  ];
 
-  List<_ReceivedReview> get _visibleReviews {
+  List<AdvisorReviewEntry> get _reviews =>
+      ReviewDemoStore.reviewsFor(widget.advisorName);
+
+  List<AdvisorReviewEntry> get _visibleReviews {
     final reviews = _reviews.where((review) {
       return switch (_filter) {
         _ReviewFilter.all => true,
@@ -74,13 +34,15 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
     }).toList();
     reviews.sort((a, b) {
       if (_sort == 'Mejor valoradas') return b.rating.compareTo(a.rating);
-      if (_sort == 'Menos recientes') return a.date.compareTo(b.date);
-      return b.date.compareTo(a.date);
+      if (_sort == 'Menos recientes') {
+        return a.submittedAt.compareTo(b.submittedAt);
+      }
+      return b.submittedAt.compareTo(a.submittedAt);
     });
     return reviews;
   }
 
-  Future<void> _reportReview(_ReceivedReview review) async {
+  Future<void> _reportReview(AdvisorReviewEntry review) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -104,7 +66,7 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    setState(() => review.reported = true);
+    setState(() => ReviewDemoStore.report(review.id));
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Reseña reportada para revisión.')),
     );
@@ -162,7 +124,9 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
               children: [
-                _RatingSummaryCard(),
+                _RatingSummaryCard(
+                  summary: ReviewDemoStore.summaryFor(widget.advisorName),
+                ),
                 const SizedBox(height: 17),
                 Row(
                   children: [
@@ -277,14 +241,19 @@ class _ReviewsHeader extends StatelessWidget {
 }
 
 class _RatingSummaryCard extends StatelessWidget {
-  const _RatingSummaryCard();
+  const _RatingSummaryCard({required this.summary});
 
-  static const _distribution = [
-    (5, 19, .79),
-    (4, 4, .17),
-    (3, 1, .04),
-    (2, 0, 0.0),
-    (1, 0, 0.0),
+  final AdvisorReviewSummary summary;
+
+  List<(int, int, double)> get _distribution => [
+    for (final rating in [5, 4, 3, 2, 1])
+      (
+        rating,
+        summary.countFor(rating),
+        summary.totalReviews == 0
+            ? 0.0
+            : summary.countFor(rating) / summary.totalReviews,
+      ),
   ];
 
   @override
@@ -297,7 +266,9 @@ class _RatingSummaryCard extends StatelessWidget {
           child: Column(
             children: [
               const Text(
-                '4,8',
+                summary.totalReviews == 0
+                    ? '—'
+                    : summary.averageRating.toStringAsFixed(1).replaceAll('.', ','),
                 style: TextStyle(
                   color: AdvisorColors.ink,
                   fontSize: 44,
@@ -306,10 +277,13 @@ class _RatingSummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              const _StarRow(rating: 5, size: 16),
+              _StarRow(
+                rating: summary.averageRating.round().clamp(0, 5).toInt(),
+                size: 16,
+              ),
               const SizedBox(height: 6),
               Text(
-                '24 reseñas',
+                '${summary.totalReviews} reseñas',
                 style: const TextStyle(
                   color: AdvisorColors.secondary,
                   fontSize: 12,
@@ -430,7 +404,7 @@ class _ReviewFilterChip extends StatelessWidget {
 class _ReviewCard extends StatelessWidget {
   const _ReviewCard({required this.review, required this.onReport});
 
-  final _ReceivedReview review;
+  final AdvisorReviewEntry review;
   final VoidCallback onReport;
 
   @override
@@ -458,7 +432,7 @@ class _ReviewCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _reviewDate(review.date),
+                    _reviewDate(review.submittedAt),
                     style: const TextStyle(
                       color: AdvisorColors.secondary,
                       fontSize: 11,

@@ -299,7 +299,7 @@ class _AdvisorAccountScreenState extends State<AdvisorAccountScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const AdvisorReviewsScreen(),
+                          builder: (_) => AdvisorReviewsScreen(advisorName: _name),
                         ),
                       ),
                     ),

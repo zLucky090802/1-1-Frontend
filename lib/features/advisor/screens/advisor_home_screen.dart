@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../notifications/screen/notifications_page.dart';
 import '../models/advisor_session.dart';
 import '../models/advisor_booking_request.dart';
 import '../widgets/advisor_booking_request_card.dart';
@@ -65,8 +66,12 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   _AdvisorHomeHeader(
-                    onNotificationsTap: () =>
-                        _showMessage('You have no new notifications.'),
+                    onNotificationsTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const NotificationsPage(isAdvisor: true),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   const _TodaySummaryCard(

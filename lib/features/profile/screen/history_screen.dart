@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../reviews/data/review_demo_store.dart';
 import '../../reviews/screens/client_review_form_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -16,13 +17,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
   // Mock de datos de sesiones (Puedes cambiar esta lista a vacía [] para probar el estado vacío)
   final List<Map<String, dynamic>> _sessions = [
     {
+      'id': 'carla_session_completed_1',
       'advisor': 'Carla ruiz',
       'category': 'Astrology',
       'date': 'Oct 28, 10:00 AM',
       'status': 'Completed',
+      'reviewer': 'Daniel Espitia',
       'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     },
     {
+      'id': 'carla_session_upcoming_1',
       'advisor': 'Carla ruiz',
       'category': 'Astrology',
       'date': 'Oct 28, 10:00 AM',
@@ -30,6 +34,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     },
     {
+      'id': 'carla_session_cancelled_1',
       'advisor': 'Carla ruiz',
       'category': 'Astrology',
       'date': 'Oct 28, 10:00 AM',
@@ -37,6 +42,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     },
     {
+      'id': 'carla_session_completed_2',
       'advisor': 'Carla ruiz',
       'category': 'Astrology',
       'date': 'Oct 28, 10:00 AM',
@@ -44,6 +50,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       'image': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     },
     {
+      'id': 'carla_session_completed_3',
       'advisor': 'Carla ruiz',
       'category': 'Astrology',
       'date': 'Oct 28, 10:00 AM',
@@ -330,6 +337,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
     if (submission == null || !mounted) return;
     setState(() => session['review'] = submission);
+    ReviewDemoStore.save(
+      AdvisorReviewEntry(
+        id: 'client_${session['id']}',
+        sessionId: session['id'] as String,
+        advisorName: session['advisor'] as String,
+        advisorProfession: session['category'] as String,
+        clientName: session['reviewer'] as String? ?? 'Daniel Espitia',
+        clientAvatar:
+            'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100',
+        sessionTitle: '${session['category']} · Sesión completada',
+        submittedAt: DateTime.now(),
+        rating: submission.rating,
+        comment: submission.comment,
+      ),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

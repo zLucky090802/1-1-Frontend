@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../reviews/data/review_demo_store.dart';
 import '../models/advisor_model.dart';
 import '../widgets/specialty_chip.dart';
 import '../widgets/review_card.dart';
@@ -71,6 +73,26 @@ class AdvisorProfileScreen extends StatelessWidget {
           fileName: 'birth-chart-diploma.pdf',
         ),
       ],
+    );
+
+    final sharedReviews = ReviewDemoStore.reviewsFor(currentAdvisor.name);
+    final displayedReviews = [
+      ...sharedReviews.map(
+        (review) => AdvisorReview(
+          clientName: review.clientName,
+          clientAvatar: review.clientAvatar,
+          rating: review.rating.toDouble(),
+          comment: review.comment.trim().isEmpty
+              ? 'Sin comentario escrito.'
+              : review.comment,
+        ),
+      ),
+      ...currentAdvisor.reviews,
+    ];
+    final reviewSummary = ReviewDemoStore.summaryFor(
+      currentAdvisor.name,
+      fallbackAverage: currentAdvisor.rating,
+      fallbackCount: currentAdvisor.reviewCount,
     );
 
     const primaryColor = Color(0xFFC47B58); 
@@ -194,14 +216,14 @@ class AdvisorProfileScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              '${currentAdvisor.rating}', 
+                              reviewSummary.averageRating.toStringAsFixed(1),
                               style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFC77D5C), fontSize: 14)
                             ),
                             const SizedBox(width: 4),
                             const Icon(Icons.star, size: 16, color: Color(0xFFC77D5C)),
                             const SizedBox(width: 6),
                             Text(
-                              '(${currentAdvisor.reviewCount} reviews)', 
+                              '(${reviewSummary.totalReviews} reviews)',
                               style: const TextStyle(color: Color(0xFFC77D5C), fontSize: 13, fontWeight: FontWeight.w500)
                             ),
                           ],
@@ -272,7 +294,7 @@ class AdvisorProfileScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   
                   // Validación si la lista de reviews está vacía
-                  if (currentAdvisor.reviews.isEmpty)
+                  if (displayedReviews.isEmpty)
                     Container(
                       height: 140,
                       alignment: Alignment.center,
@@ -294,15 +316,16 @@ class AdvisorProfileScreen extends StatelessWidget {
                       height: 140,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
-                        itemCount: currentAdvisor.reviews.length,
+                        itemCount: displayedReviews.length,
                         itemBuilder: (context, index) {
-                          final review = currentAdvisor.reviews[index];
+                          final review = displayedReviews[index];
                           return Padding(
                             padding: const EdgeInsets.only(right: 12.0),
                             child: ReviewCard(
                               clientName: review.clientName,
                               avatarUrl: review.clientAvatar,
                               comment: review.comment,
+                              rating: review.rating,
                               primaryColor: const Color(0xFFE29547),
                             ),
                           );
