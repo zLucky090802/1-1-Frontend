@@ -274,7 +274,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
       bottomNavigationBar: widget.isAdvisor
           ? AdvisorBottomNavigation(
-              currentIndex: 4,
+              currentIndex: 2,
               onTap: (index) {
                 switch (index) {
                   case 0:
@@ -284,12 +284,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     Navigator.pushReplacementNamed(context, '/advisor/agenda');
                     break;
                   case 2:
-                    Navigator.pushReplacementNamed(context, '/advisor/clients');
                     break;
                   case 3:
-                    Navigator.pushReplacementNamed(context, '/advisor/account');
+                    Navigator.pushReplacementNamed(context, '/advisor/clients');
                     break;
                   case 4:
+                    Navigator.pushReplacementNamed(context, '/advisor/account');
                     break;
                 }
               },

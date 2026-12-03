@@ -135,13 +135,13 @@ class _AdvisorBookingRequestsScreenState
               Navigator.pushReplacementNamed(context, '/advisor/agenda');
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/clients');
+              Navigator.pushNamed(context, '/advisor/chats');
               break;
             case 3:
-              Navigator.pushNamed(context, '/advisor/account');
+              Navigator.pushNamed(context, '/advisor/clients');
               break;
             case 4:
-              Navigator.pushNamed(context, '/advisor/chats');
+              Navigator.pushNamed(context, '/advisor/account');
               break;
           }
         },
