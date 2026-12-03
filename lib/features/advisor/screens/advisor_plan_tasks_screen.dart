@@ -252,7 +252,7 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
         ),
       ),
       bottomNavigationBar: AdvisorBottomNavigation(
-        currentIndex: 2,
+        currentIndex: 3,
         onTap: (index) {
           switch (index) {
             case 0:
@@ -265,8 +265,12 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
               );
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/clients');
+              Navigator.pushNamed(context, '/advisor/chats');
+              break;
             case 3:
+              Navigator.pushNamed(context, '/advisor/clients');
+              break;
+            case 4:
               Navigator.pushNamed(context, '/advisor/account');
               break;
           }

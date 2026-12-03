@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../advisors/models/advisor_model.dart';
+import '../../advisors/screens/advisor_profile_screen.dart';
 import '../widgets/advisor_ui_components.dart';
 
 class AdvisorProfessionalProfileScreen extends StatefulWidget {
@@ -181,58 +183,81 @@ class _AdvisorProfessionalProfileScreenState
     }
   }
 
-  Future<void> _showPreview() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AdvisorColors.canvas,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 6, 22, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildAvatar(36),
-              const SizedBox(height: 10),
-              Text(
-                _nameController.text,
-                style: const TextStyle(
-                  color: AdvisorColors.ink,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                _professionController.text,
-                style: const TextStyle(color: AdvisorColors.secondary),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _aboutController.text,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AdvisorColors.ink, height: 1.5),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '$_currency ${_priceController.text} · $_duration · Video call',
-                style: const TextStyle(
-                  color: AdvisorColors.accent,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+  double? _parsePrice() {
+    var value = _priceController.text.trim().replaceAll(RegExp(r'[^0-9,.]'), '');
+    if (_currency == 'COP') {
+      value = value.replaceAll('.', '').replaceAll(',', '');
+    } else if (value.contains(',') && value.contains('.')) {
+      value = value.replaceAll(',', '');
+    } else {
+      value = value.replaceAll(',', '.');
+    }
+    return double.tryParse(value);
+  }
+
+  Advisor _buildPreviewAdvisor() {
+    final experience = _experiences
+        .map(
+          (item) => AdvisorExperience(
+            position: item.role,
+            organization: item.workplace,
+            period: item.years,
+            description: item.description,
           ),
+        )
+        .toList();
+    final credentials = _credentials.map((item) {
+      final issuerParts = item.issuer.split('·');
+      return AdvisorCredential(
+        title: item.title,
+        issuer: issuerParts.first.trim(),
+        year: issuerParts.length > 1
+            ? issuerParts.skip(1).join('·').trim()
+            : '',
+        fileName: item.fileName,
+      );
+    }).toList();
+
+    return Advisor(
+      name: _nameController.text.trim(),
+      role: _professionController.text.trim(),
+      rating: 0,
+      reviewCount: 0,
+      avatarUrl: '',
+      avatarBytes: _avatarBytes,
+      about: _aboutController.text.trim(),
+      specialities: List.of(_skills),
+      reviews: const [],
+      price: _parsePrice() ?? 0,
+      currency: _currency,
+      priceDisplay: _priceController.text.trim(),
+      durationMinutes: int.tryParse(_duration.replaceAll(' min', '')) ?? 45,
+      yearsExperience: int.tryParse(_yearsController.text.trim()) ?? 0,
+      experience: experience,
+      credentials: credentials,
+      languages: List.of(_languages),
+    );
+  }
+
+  Future<void> _showPreview() async {
+    if (!_formKey.currentState!.validate()) return;
+    final price = _parsePrice();
+    if (price == null || price <= 0) {
+      _showMessage('Enter a valid price per session.');
+      return;
+    }
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorProfileScreen(
+          advisor: _buildPreviewAdvisor(),
         ),
       ),
     );
   }
-
   void _saveProfile() {
     if (!_formKey.currentState!.validate()) return;
-    final price = double.tryParse(_priceController.text.replaceAll(',', '.'));
+    final price = _parsePrice();
     if (price == null || price <= 0) {
       _showMessage('Enter a valid price per session.');
       return;

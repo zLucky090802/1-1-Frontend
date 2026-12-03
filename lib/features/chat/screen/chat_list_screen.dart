@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../advisor/widgets/advisor_ui_components.dart';
 import 'chat_room_screen.dart';
 
 class ChatListScreen extends StatefulWidget {
-  const ChatListScreen({super.key});
+  const ChatListScreen({super.key, this.isAdvisor = false});
+
+  final bool isAdvisor;
 
   @override
   State<ChatListScreen> createState() => _ChatListScreenState();
@@ -251,11 +254,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           ),
                         ],
                       ),
-                      onTap: () {
+                        onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ChatRoomScreen(),
+                              builder: (context) => ChatRoomScreen(
+                                clientName: chat['name'] as String,
+                              ),
                           ),
                         );
                       },
@@ -267,6 +272,29 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: widget.isAdvisor
+          ? AdvisorBottomNavigation(
+              currentIndex: 2,
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    Navigator.pushReplacementNamed(context, '/advisor/home');
+                    break;
+                  case 1:
+                    Navigator.pushReplacementNamed(context, '/advisor/agenda');
+                    break;
+                  case 2:
+                    break;
+                  case 3:
+                    Navigator.pushReplacementNamed(context, '/advisor/clients');
+                    break;
+                  case 4:
+                    Navigator.pushReplacementNamed(context, '/advisor/account');
+                    break;
+                }
+              },
+            )
+          : null,
     );
   }
 }

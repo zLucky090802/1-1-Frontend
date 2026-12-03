@@ -19,7 +19,7 @@ class AdvisorBookingRequest {
     id: 'request-laura',
     clientName: 'Laura Mendez',
     topic: 'Marketing consultation',
-    requestedAt: DateTime(2026, 12, 1, 15),
+    requestedAt: _futureDate(1, 10),
     durationMinutes: 45,
     note: 'I’d like help planning my launch.',
   );
@@ -28,7 +28,7 @@ class AdvisorBookingRequest {
     id: 'request-sofia',
     clientName: 'Sofia Torres',
     topic: 'Career guidance',
-    requestedAt: DateTime(2026, 12, 2, 11),
+    requestedAt: _futureDate(2, 11),
     durationMinutes: 60,
     note: 'I’m preparing for a career change.',
   );
@@ -37,8 +37,13 @@ class AdvisorBookingRequest {
     id: 'request-diego',
     clientName: 'Diego Ramirez',
     topic: 'Cloud architecture',
-    requestedAt: DateTime(2026, 12, 3, 9, 30),
+    requestedAt: _futureDate(3, 9, 30),
     durationMinutes: 45,
     note: 'I need a review of my current setup.',
   );
+}
+
+DateTime _futureDate(int days, int hour, [int minute = 0]) {
+  final date = DateTime.now().add(Duration(days: days));
+  return DateTime(date.year, date.month, date.day, hour, minute);
 }

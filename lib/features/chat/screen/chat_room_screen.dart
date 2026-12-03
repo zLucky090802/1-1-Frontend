@@ -41,7 +41,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       }
     } catch (e) {
       debugPrint('Error al seleccionar archivo: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('Could not open the file picker. Try again.'),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _pickFile(),
+            ),
+          ),
+        );
     }
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
   }
 
   void _showAttachmentOptions(BuildContext context) {

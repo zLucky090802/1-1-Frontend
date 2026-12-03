@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/advisor_booking_demo_store.dart';
+import '../../notifications/screen/notifications_page.dart';
 import '../models/advisor_session.dart';
 import '../models/advisor_booking_request.dart';
 import '../widgets/advisor_booking_request_card.dart';
@@ -16,7 +18,24 @@ class AdvisorHomeScreen extends StatefulWidget {
 }
 
 class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
-  bool _hasPendingRequest = true;
+  bool get _hasPendingRequest =>
+      AdvisorBookingDemoStore.statusFor(AdvisorBookingRequest.laura) == 'pending';
+
+  @override
+  void initState() {
+    super.initState();
+    AdvisorBookingDemoStore.revision.addListener(_refreshBookingState);
+  }
+
+  @override
+  void dispose() {
+    AdvisorBookingDemoStore.revision.removeListener(_refreshBookingState);
+    super.dispose();
+  }
+
+  void _refreshBookingState() {
+    if (mounted) setState(() {});
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
@@ -48,8 +67,21 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
       ),
     );
     if (sent != true || !mounted) return;
-    setState(() => _hasPendingRequest = false);
+    setState(() => AdvisorBookingDemoStore.updateStatus(
+          AdvisorBookingRequest.laura,
+          'proposal',
+        ));
     _showMessage('Time proposal sent. Waiting for client confirmation.');
+  }
+
+  void _acceptRequest(AdvisorBookingRequest request) {
+    final session = AdvisorBookingDemoStore.accept(request);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorAgendaScreen(highlightedSession: session),
+      ),
+    );
   }
 
   @override
@@ -65,8 +97,12 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
                   _AdvisorHomeHeader(
-                    onNotificationsTap: () =>
-                        _showMessage('You have no new notifications.'),
+                    onNotificationsTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const NotificationsPage(isAdvisor: true),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   const _TodaySummaryCard(
@@ -84,13 +120,13 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
                     AdvisorBookingRequestCard(
                       compact: true,
                       request: AdvisorBookingRequest.laura,
-                      onAccept: () {
-                        setState(() => _hasPendingRequest = false);
-                        _showMessage('Request accepted.');
-                      },
+                      onAccept: () => _acceptRequest(AdvisorBookingRequest.laura),
                       onProposeTime: _proposeTime,
                       onDecline: () {
-                        setState(() => _hasPendingRequest = false);
+                        AdvisorBookingDemoStore.updateStatus(
+                          AdvisorBookingRequest.laura,
+                          'declined',
+                        );
                         _showMessage('Request declined.');
                       },
                     )
@@ -129,9 +165,12 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
               _openAgenda();
               break;
             case 2:
-              Navigator.pushNamed(context, '/advisor/clients');
+              Navigator.pushNamed(context, '/advisor/chats');
               break;
             case 3:
+              Navigator.pushNamed(context, '/advisor/clients');
+              break;
+            case 4:
               _openProfileSetup();
               break;
           }

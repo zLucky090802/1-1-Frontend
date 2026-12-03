@@ -5,6 +5,7 @@ class ReviewCard extends StatelessWidget {
   final String avatarUrl;
   final String comment;
   final Color primaryColor;
+  final double rating;
 
   const ReviewCard({
     super.key,
@@ -12,6 +13,7 @@ class ReviewCard extends StatelessWidget {
     required this.avatarUrl,
     required this.comment,
     required this.primaryColor,
+    this.rating = 5,
   });
 
   @override
@@ -45,7 +47,14 @@ class ReviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Row(
-            children: List.generate(5, (index) => Icon(Icons.star, size: 12, color: primaryColor)),
+            children: List.generate(
+              5,
+              (index) => Icon(
+                index < rating ? Icons.star : Icons.star_border,
+                size: 12,
+                color: primaryColor,
+              ),
+            ),
           ),
           const SizedBox(height: 4),
           Text(

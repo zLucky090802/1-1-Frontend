@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../reviews/data/review_demo_store.dart';
 import '../models/advisor_model.dart';
 import '../widgets/specialty_chip.dart';
 import '../widgets/review_card.dart';
@@ -15,6 +17,17 @@ class AdvisorProfileScreen extends StatelessWidget {
     this.advisor,
     this.isHired = false,
   });
+
+  String _priceLabel(Advisor advisor) {
+    final enteredPrice = advisor.priceDisplay?.trim();
+    if (enteredPrice != null && enteredPrice.isNotEmpty) {
+      return '${advisor.currency} $enteredPrice';
+    }
+    final value = advisor.price % 1 == 0
+        ? advisor.price.toStringAsFixed(0)
+        : advisor.price.toStringAsFixed(2);
+    return advisor.currency == 'USD' ? '\$$value' : '${advisor.currency} $value';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +84,27 @@ class AdvisorProfileScreen extends StatelessWidget {
           fileName: 'birth-chart-diploma.pdf',
         ),
       ],
+      languages: const ['Spanish', 'English'],
+    );
+
+    final sharedReviews = ReviewDemoStore.reviewsFor(currentAdvisor.name);
+    final displayedReviews = [
+      ...sharedReviews.map(
+        (review) => AdvisorReview(
+          clientName: review.clientName,
+          clientAvatar: review.clientAvatar,
+          rating: review.rating.toDouble(),
+          comment: review.comment.trim().isEmpty
+              ? 'Sin comentario escrito.'
+              : review.comment,
+        ),
+      ),
+      ...currentAdvisor.reviews,
+    ];
+    final reviewSummary = ReviewDemoStore.summaryFor(
+      currentAdvisor.name,
+      fallbackAverage: currentAdvisor.rating,
+      fallbackCount: currentAdvisor.reviewCount,
     );
 
     const primaryColor = Color(0xFFC47B58); 
@@ -154,8 +188,25 @@ class AdvisorProfileScreen extends StatelessWidget {
                           ),
                           child: CircleAvatar(
                             radius: 45,
-                            backgroundImage: NetworkImage(currentAdvisor.avatarUrl),
+                            backgroundImage: currentAdvisor.avatarBytes != null
+                                ? MemoryImage(currentAdvisor.avatarBytes!)
+                                : currentAdvisor.avatarUrl.isNotEmpty
+                                ? NetworkImage(currentAdvisor.avatarUrl)
+                                : null,
                             backgroundColor: Colors.transparent,
+                            child: currentAdvisor.avatarBytes == null &&
+                                    currentAdvisor.avatarUrl.isEmpty
+                                ? Text(
+                                    currentAdvisor.name.isEmpty
+                                        ? '?'
+                                        : currentAdvisor.name[0].toUpperCase(),
+                                    style: const TextStyle(
+                                      color: primaryColor,
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -194,14 +245,14 @@ class AdvisorProfileScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              '${currentAdvisor.rating}', 
+                              reviewSummary.averageRating.toStringAsFixed(1),
                               style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFC77D5C), fontSize: 14)
                             ),
                             const SizedBox(width: 4),
                             const Icon(Icons.star, size: 16, color: Color(0xFFC77D5C)),
                             const SizedBox(width: 6),
                             Text(
-                              '(${currentAdvisor.reviewCount} reviews)', 
+                              '(${reviewSummary.totalReviews} reviews)',
                               style: const TextStyle(color: Color(0xFFC77D5C), fontSize: 13, fontWeight: FontWeight.w500)
                             ),
                           ],
@@ -264,6 +315,31 @@ class AdvisorProfileScreen extends StatelessWidget {
                             ))
                         .toList(),
                   ),
+                  if (currentAdvisor.languages.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    const Text('Languages', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: currentAdvisor.languages
+                          .map(
+                            (language) => Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.82),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xFFE9D9CE)),
+                              ),
+                              child: Text(
+                                language,
+                                style: const TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
                   const SizedBox(height: 28),
                   
                   const Text('Reviews', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
@@ -272,7 +348,7 @@ class AdvisorProfileScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   
                   // Validación si la lista de reviews está vacía
-                  if (currentAdvisor.reviews.isEmpty)
+                  if (displayedReviews.isEmpty)
                     Container(
                       height: 140,
                       alignment: Alignment.center,
@@ -294,15 +370,16 @@ class AdvisorProfileScreen extends StatelessWidget {
                       height: 140,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
-                        itemCount: currentAdvisor.reviews.length,
+                        itemCount: displayedReviews.length,
                         itemBuilder: (context, index) {
-                          final review = currentAdvisor.reviews[index];
+                          final review = displayedReviews[index];
                           return Padding(
                             padding: const EdgeInsets.only(right: 12.0),
                             child: ReviewCard(
                               clientName: review.clientName,
                               avatarUrl: review.clientAvatar,
                               comment: review.comment,
+                              rating: review.rating,
                               primaryColor: const Color(0xFFE29547),
                             ),
                           );
@@ -375,10 +452,12 @@ class AdvisorProfileScreen extends StatelessWidget {
             if (!isHired)
               StickyBookingBar(
                 price: currentAdvisor.price,
+                priceLabel: _priceLabel(currentAdvisor),
                 durationMinutes: currentAdvisor.durationMinutes,
                 primaryColor: primaryColor,
                 textColor: textColor,
                 backgroundColor: const Color(0xFFF9F8F4).withOpacity(0.9),
+                buttonLabel: 'Book ${currentAdvisor.name.split(' ').first} Now',
                 onBookPressed: () {},
               ),
           ],
@@ -485,7 +564,12 @@ class _PublicCredentialCard extends StatelessWidget {
             children: [
               Text(credential.title, style: const TextStyle(color: Color(0xFF2C1D11), fontSize: 14, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
-              Text('${credential.issuer} · ${credential.year}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              Text(
+                credential.year.trim().isEmpty
+                    ? credential.issuer
+                    : '${credential.issuer} · ${credential.year}',
+                style: const TextStyle(color: Colors.black54, fontSize: 12),
+              ),
               if (credential.fileName != null) ...[
                 const SizedBox(height: 8),
                 Row(
