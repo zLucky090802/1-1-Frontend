@@ -26,6 +26,7 @@ class Advisor {
   final int yearsExperience;
   final List<AdvisorExperience> experience;
   final List<AdvisorCredential> credentials;
+  final List<String> languages;
 
   Advisor({
     required this.name,
@@ -41,6 +42,7 @@ class Advisor {
     this.yearsExperience = 0,
     this.experience = const [],
     this.credentials = const [],
+    this.languages = const [],
   });
 }
 

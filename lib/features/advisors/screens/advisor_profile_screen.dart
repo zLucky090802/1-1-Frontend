@@ -73,6 +73,7 @@ class AdvisorProfileScreen extends StatelessWidget {
           fileName: 'birth-chart-diploma.pdf',
         ),
       ],
+      languages: const ['Spanish', 'English'],
     );
 
     final sharedReviews = ReviewDemoStore.reviewsFor(currentAdvisor.name);
@@ -286,6 +287,31 @@ class AdvisorProfileScreen extends StatelessWidget {
                             ))
                         .toList(),
                   ),
+                  if (currentAdvisor.languages.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    const Text('Languages', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: currentAdvisor.languages
+                          .map(
+                            (language) => Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.82),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: const Color(0xFFE9D9CE)),
+                              ),
+                              child: Text(
+                                language,
+                                style: const TextStyle(color: textColor, fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
                   const SizedBox(height: 28),
                   
                   const Text('Reviews', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor)),
