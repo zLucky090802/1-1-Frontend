@@ -2,20 +2,24 @@ import 'package:flutter/material.dart';
 
 class StickyBookingBar extends StatelessWidget {
   final double price;
+  final String? priceLabel;
   final int durationMinutes;
   final Color primaryColor;
   final Color textColor;
   final Color backgroundColor;
   final VoidCallback onBookPressed;
+  final String? buttonLabel;
 
   const StickyBookingBar({
     super.key,
     required this.price,
+    this.priceLabel,
     required this.durationMinutes,
     required this.primaryColor,
     required this.textColor,
     required this.backgroundColor,
     required this.onBookPressed,
+    this.buttonLabel,
   });
 
   @override
@@ -58,7 +62,7 @@ class StickyBookingBar extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '\$$price / $durationMinutes min',
+                    '${priceLabel ?? '\$$price'} / $durationMinutes min',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -76,7 +80,7 @@ class StickyBookingBar extends StatelessWidget {
                   elevation: 0,
                 ),
                 onPressed: onBookPressed,
-                child: const Text('Book Carla Now', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                child: Text(buttonLabel ?? 'Book Carla Now', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
               ),
             ],
           ),

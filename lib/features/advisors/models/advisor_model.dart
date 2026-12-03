@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 class AdvisorReview {
   final String clientName;
   final String clientAvatar;
@@ -18,10 +20,13 @@ class Advisor {
   final double rating;
   final int reviewCount;
   final String avatarUrl;
+  final Uint8List? avatarBytes;
   final String about;
   final List<String> specialities;
   final List<AdvisorReview> reviews;
   final double price;
+  final String currency;
+  final String? priceDisplay;
   final int durationMinutes;
   final int yearsExperience;
   final List<AdvisorExperience> experience;
@@ -34,10 +39,13 @@ class Advisor {
     required this.rating,
     required this.reviewCount,
     required this.avatarUrl,
+    this.avatarBytes,
     required this.about,
     required this.specialities,
     required this.reviews,
     required this.price,
+    this.currency = 'USD',
+    this.priceDisplay,
     required this.durationMinutes,
     this.yearsExperience = 0,
     this.experience = const [],

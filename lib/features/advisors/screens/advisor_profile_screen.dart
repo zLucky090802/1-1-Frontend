@@ -18,6 +18,17 @@ class AdvisorProfileScreen extends StatelessWidget {
     this.isHired = false,
   });
 
+  String _priceLabel(Advisor advisor) {
+    final enteredPrice = advisor.priceDisplay?.trim();
+    if (enteredPrice != null && enteredPrice.isNotEmpty) {
+      return '${advisor.currency} $enteredPrice';
+    }
+    final value = advisor.price % 1 == 0
+        ? advisor.price.toStringAsFixed(0)
+        : advisor.price.toStringAsFixed(2);
+    return advisor.currency == 'USD' ? '\$$value' : '${advisor.currency} $value';
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentAdvisor = advisor ?? Advisor(
@@ -177,8 +188,25 @@ class AdvisorProfileScreen extends StatelessWidget {
                           ),
                           child: CircleAvatar(
                             radius: 45,
-                            backgroundImage: NetworkImage(currentAdvisor.avatarUrl),
+                            backgroundImage: currentAdvisor.avatarBytes != null
+                                ? MemoryImage(currentAdvisor.avatarBytes!)
+                                : currentAdvisor.avatarUrl.isNotEmpty
+                                ? NetworkImage(currentAdvisor.avatarUrl)
+                                : null,
                             backgroundColor: Colors.transparent,
+                            child: currentAdvisor.avatarBytes == null &&
+                                    currentAdvisor.avatarUrl.isEmpty
+                                ? Text(
+                                    currentAdvisor.name.isEmpty
+                                        ? '?'
+                                        : currentAdvisor.name[0].toUpperCase(),
+                                    style: const TextStyle(
+                                      color: primaryColor,
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -424,10 +452,12 @@ class AdvisorProfileScreen extends StatelessWidget {
             if (!isHired)
               StickyBookingBar(
                 price: currentAdvisor.price,
+                priceLabel: _priceLabel(currentAdvisor),
                 durationMinutes: currentAdvisor.durationMinutes,
                 primaryColor: primaryColor,
                 textColor: textColor,
                 backgroundColor: const Color(0xFFF9F8F4).withOpacity(0.9),
+                buttonLabel: 'Book ${currentAdvisor.name.split(' ').first} Now',
                 onBookPressed: () {},
               ),
           ],
@@ -534,7 +564,12 @@ class _PublicCredentialCard extends StatelessWidget {
             children: [
               Text(credential.title, style: const TextStyle(color: Color(0xFF2C1D11), fontSize: 14, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
-              Text('${credential.issuer} · ${credential.year}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              Text(
+                credential.year.trim().isEmpty
+                    ? credential.issuer
+                    : '${credential.issuer} · ${credential.year}',
+                style: const TextStyle(color: Colors.black54, fontSize: 12),
+              ),
               if (credential.fileName != null) ...[
                 const SizedBox(height: 8),
                 Row(
