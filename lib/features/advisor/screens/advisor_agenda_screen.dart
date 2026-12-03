@@ -135,6 +135,9 @@ class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
             case 3:
               Navigator.pushNamed(context, '/advisor/account');
               break;
+            case 4:
+              Navigator.pushNamed(context, '/advisor/chats');
+              break;
           }
         },
       ),

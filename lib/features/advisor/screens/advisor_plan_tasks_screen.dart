@@ -269,6 +269,9 @@ class _AdvisorPlanTasksScreenState extends State<AdvisorPlanTasksScreen> {
             case 3:
               Navigator.pushNamed(context, '/advisor/account');
               break;
+            case 4:
+              Navigator.pushNamed(context, '/advisor/chats');
+              break;
           }
         },
       ),

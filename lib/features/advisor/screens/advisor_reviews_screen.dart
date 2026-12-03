@@ -204,6 +204,9 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
           case 3:
             Navigator.pushReplacementNamed(context, '/advisor/account');
             break;
+          case 4:
+            Navigator.pushNamed(context, '/advisor/chats');
+            break;
         }
       },
     ),

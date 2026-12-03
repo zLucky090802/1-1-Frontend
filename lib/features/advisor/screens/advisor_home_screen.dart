@@ -139,6 +139,9 @@ class _AdvisorHomeScreenState extends State<AdvisorHomeScreen> {
             case 3:
               _openProfileSetup();
               break;
+            case 4:
+              Navigator.pushNamed(context, '/advisor/chats');
+              break;
           }
         },
       ),

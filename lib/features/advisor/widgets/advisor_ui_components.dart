@@ -147,6 +147,7 @@ class AdvisorBottomNavigation extends StatelessWidget {
     (Icons.calendar_month_outlined, 'Agenda'),
     (Icons.people_outline, 'Clientes'),
     (Icons.person_outline, 'Perfil'),
+    (Icons.chat_bubble_outline_rounded, 'Chat'),
   ];
 
   @override

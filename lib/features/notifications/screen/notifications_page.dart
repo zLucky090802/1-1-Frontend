@@ -234,6 +234,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   case 3:
                     Navigator.pushReplacementNamed(context, '/advisor/account');
                     break;
+                  case 4:
+                    Navigator.pushNamed(context, '/advisor/chats');
+                    break;
                 }
               },
             )

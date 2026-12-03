@@ -358,6 +358,9 @@ class _AdvisorAccountScreenState extends State<AdvisorAccountScreen> {
               break;
             case 3:
               break;
+            case 4:
+              Navigator.pushNamed(context, '/advisor/chats');
+              break;
           }
         },
       ),
