@@ -170,6 +170,10 @@ class ReviewDemoStore {
     final key = _key(advisorName);
     final counts = _ratingCounts.putIfAbsent(key, () => List<int>.filled(6, 0));
     counts[rating] += delta;
-    _ratingSums.update(key, (sum) => sum + rating * delta, ifAbsent: () => rating * delta);
+    _ratingSums.update(
+      key,
+      (sum) => sum + rating * delta,
+      ifAbsent: () => (rating * delta).toDouble(),
+    );
   }
 }

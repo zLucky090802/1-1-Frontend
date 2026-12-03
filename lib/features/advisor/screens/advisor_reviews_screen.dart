@@ -84,7 +84,7 @@ class _AdvisorReviewsScreenState extends State<AdvisorReviewsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Ordenar reseñas',
                 style: TextStyle(
                   color: AdvisorColors.ink,
