@@ -268,7 +268,7 @@ class _RatingSummaryCard extends StatelessWidget {
           width: 104,
           child: Column(
             children: [
-              const Text(
+              Text(
                 summary.totalReviews == 0
                     ? '—'
                     : summary.averageRating.toStringAsFixed(1).replaceAll('.', ','),
