@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../data/advisor_booking_demo_store.dart';
 import '../models/advisor_booking_request.dart';
 import '../widgets/advisor_booking_request_card.dart';
 import '../widgets/advisor_ui_components.dart';
+import 'advisor_agenda_screen.dart';
 import 'advisor_propose_time_screen.dart';
 
 class AdvisorBookingRequestsScreen extends StatefulWidget {
@@ -20,12 +22,11 @@ class _AdvisorBookingRequestsScreenState
     AdvisorBookingRequest.sofia,
     AdvisorBookingRequest.diego,
   ];
-  final Map<String, String> _statuses = {};
   bool _showReviewed = false;
 
   List<AdvisorBookingRequest> get _visibleRequests =>
       _requests.where((request) {
-        final status = _statuses[request.id] ?? 'pending';
+        final status = AdvisorBookingDemoStore.statusFor(request);
         return _showReviewed ? status != 'pending' : status == 'pending';
       }).toList();
 
@@ -43,19 +44,29 @@ class _AdvisorBookingRequestsScreenState
       ),
     );
     if (sent != true || !mounted) return;
-    setState(() => _statuses[request.id] = 'proposal');
+    setState(() => AdvisorBookingDemoStore.updateStatus(request, 'proposal'));
     _notify('Time proposal sent. Waiting for client confirmation.');
   }
 
   void _setStatus(AdvisorBookingRequest request, String status) {
-    setState(() => _statuses[request.id] = status);
+    setState(() => AdvisorBookingDemoStore.updateStatus(request, status));
     _notify(status == 'accepted' ? 'Request accepted.' : 'Request declined.');
+  }
+
+  void _acceptRequest(AdvisorBookingRequest request) {
+    final session = AdvisorBookingDemoStore.accept(request);
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdvisorAgendaScreen(highlightedSession: session),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final pendingCount = _requests
-        .where((request) => (_statuses[request.id] ?? 'pending') == 'pending')
+        .where((request) => AdvisorBookingDemoStore.statusFor(request) == 'pending')
         .length;
     final visibleRequests = _visibleRequests;
 
@@ -90,13 +101,13 @@ class _AdvisorBookingRequestsScreenState
                     _EmptyRequests(reviewed: _showReviewed)
                   else
                     ...visibleRequests.map((request) {
-                      final status = _statuses[request.id] ?? 'pending';
+                      final status = AdvisorBookingDemoStore.statusFor(request);
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: status == 'pending'
                             ? AdvisorBookingRequestCard(
                                 request: request,
-                                onAccept: () => _setStatus(request, 'accepted'),
+                                onAccept: () => _acceptRequest(request),
                                 onProposeTime: () => _proposeTime(request),
                                 onDecline: () =>
                                     _setStatus(request, 'declined'),

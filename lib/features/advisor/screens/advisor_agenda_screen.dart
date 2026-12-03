@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/advisor_booking_demo_store.dart';
 import '../models/advisor_session.dart';
 import '../widgets/advisor_ui_components.dart';
 import 'advisor_session_details_screen.dart';
@@ -7,21 +8,40 @@ import 'advisor_session_details_screen.dart';
 enum _AgendaView { day, week, month }
 
 class AdvisorAgendaScreen extends StatefulWidget {
-  const AdvisorAgendaScreen({super.key});
+  const AdvisorAgendaScreen({super.key, this.highlightedSession});
+
+  final AdvisorSession? highlightedSession;
 
   @override
   State<AdvisorAgendaScreen> createState() => _AdvisorAgendaScreenState();
 }
 
 class _AdvisorAgendaScreenState extends State<AdvisorAgendaScreen> {
-  static final DateTime _demoToday = DateTime(2026, 12, 2);
-  DateTime _selectedDate = _demoToday;
+  static final DateTime _demoToday = DateUtils.dateOnly(DateTime.now());
+  late DateTime _selectedDate;
   _AgendaView _view = _AgendaView.week;
 
-  final List<AdvisorSession> _sessions = [
+  late final List<AdvisorSession> _sessions = [
     AdvisorSession.maria,
     AdvisorSession.andres,
+    ...AdvisorBookingDemoStore.acceptedSessions,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = DateUtils.dateOnly(
+      widget.highlightedSession?.startsAt ?? _demoToday,
+    );
+    if (widget.highlightedSession != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Solicitud confirmada y añadida a Agenda.')),
+        );
+      });
+    }
+  }
 
   DateTime get _weekStart =>
       _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
